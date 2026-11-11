@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wilde Menu Briefing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a deep bottle-green masthead with brass detailing, then a quiet column of tap-to-open dish cards; allergens set like a wine list's fine print. */
+:root {
+  --bg: #f4f2ed;
+  --surface: #fdfcf9;
+  --ink: #1b2420;
+  --muted: #6b7570;
+  --line: #e3dfd5;
+  --accent: #9c7a3c;
+  --mast: #12271f;
+  --mast-ink: #efe9dc;
+  --warn-bg: #f6ecd4;
+  --warn-ink: #6b4d10;
+  --danger: #8f2a22;
+  --danger-bg: #f5e4e1;
+  --font-display: "Cormorant Garamond", Garamond, "Times New Roman", serif;
+  --font-body: "Manrope", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1411; --surface: #141e1a; --ink: #ebe6db; --muted: #9aa49e; --line: #26322d;
+    --accent: #c9a464; --mast: #08100d; --mast-ink: #efe9dc;
+    --warn-bg: #352a12; --warn-ink: #ecd29a; --danger: #f0958b; --danger-bg: #3a1c19;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1411; --surface: #141e1a; --ink: #ebe6db; --muted: #9aa49e; --line: #26322d;
+  --accent: #c9a464; --mast: #08100d; --mast-ink: #efe9dc;
+  --warn-bg: #352a12; --warn-ink: #ecd29a; --danger: #f0958b; --danger-bg: #3a1c19;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15.5px; line-height: 1.55; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 16px 56px; }
+header { background: var(--mast); color: var(--mast-ink); margin: 0 -16px; padding: 34px 20px 22px; border-bottom: 1px solid var(--accent); }
+.eyebrow { margin: 0; font-size: 11.5px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 500; font-size: 64px; line-height: .95; margin: 8px 0 0; letter-spacing: .01em; }
+.sub { color: color-mix(in srgb, var(--mast-ink) 70%, transparent); margin: 8px 0 0; font-size: 14.5px; }
+.search { margin-top: 20px; }
+.search input { width: 100%; font: inherit; color: var(--mast-ink); background: rgba(255,255,255,.06); border: 1px solid rgba(201,164,100,.45); border-radius: 2px; padding: 12px 14px; }
+.search input::placeholder { color: color-mix(in srgb, var(--mast-ink) 55%, transparent); }
+.search input:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.filter { margin-top: 18px; }
+.filter-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.filter-head h2 { font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; margin: 0; font-weight: 600; color: var(--accent); }
+.filter-head p { margin: 3px 0 0; font-size: 13px; color: color-mix(in srgb, var(--mast-ink) 65%, transparent); }
+.linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; padding: 4px 0; }
+.linkbtn[hidden] { display: none; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+.chip { flex: none; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13.5px; font-weight: 500; color: var(--mast-ink); background: transparent; border: 1px solid rgba(239,233,220,.25); border-radius: 2px; padding: 6px 11px; cursor: pointer; }
+.chip b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #12271f; }
+.chip[aria-pressed="true"] b { color: #12271f; }
+.tabs-bar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); margin: 0 -16px; padding: 0 16px; }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.tab { flex: none; font: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; padding: 15px 12px 12px; cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.status { font-size: 13.5px; color: var(--muted); margin: 16px 0 0; min-height: 21px; }
+.status strong { color: var(--danger); }
+section { margin-top: 30px; }
+section h2 { font-family: var(--font-display); font-weight: 500; font-size: 34px; line-height: 1.1; margin: 0 0 4px; display: flex; align-items: baseline; gap: 12px; }
+section h2 span { font-family: var(--font-body); font-size: 12px; font-weight: 600; letter-spacing: .14em; color: var(--accent); }
+section h2::after { content: ""; flex: 1; height: 1px; background: var(--line); transform: translateY(-8px); }
+.note { font-size: 14px; color: var(--muted); margin: 0 0 12px; font-style: italic; }
+.list { display: grid; gap: 0; border-top: 1px solid var(--line); margin-top: 12px; }
+details { background: transparent; border-bottom: 1px solid var(--line); }
+details[open] { background: var(--surface); }
+summary { list-style: none; cursor: pointer; padding: 16px 6px 15px; display: grid; gap: 8px; }
+summary::-webkit-details-marker { display: none; }
+.title-row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.name { font-family: var(--font-display); font-weight: 600; font-size: 23px; line-height: 1.15; }
+.name span { font-family: var(--font-body); font-size: 13px; font-weight: 400; font-style: normal; }
+.caret { flex: none; width: 8px; height: 8px; border-right: 1.5px solid var(--accent); border-bottom: 1.5px solid var(--accent); transform: rotate(45deg); transition: transform .15s; margin-top: 2px; }
+details[open] .caret { transform: rotate(-135deg); margin-top: 7px; }
+.pills { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.pill { font-size: 12px; font-weight: 500; letter-spacing: .04em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pill i { font-style: normal; color: var(--accent); font-weight: 700; margin-right: 4px; }
+.pill.none { font-style: italic; }
+.flag { display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; background: var(--warn-bg); color: var(--warn-ink); padding: 1px 8px; }
+.body { padding: 0 6px 18px; display: grid; gap: 4px; }
+.row { margin-top: 10px; }
+.lab { display: block; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-bottom: 3px; }
+.row p { margin: 0; max-width: 62ch; }
+.al { font-size: .85em; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.callout { margin-top: 12px; padding: 10px 12px; font-size: 14.5px; border-left: 2px solid currentColor; }
+.callout .lab { color: inherit; }
+.callout.check { background: var(--warn-bg); color: var(--warn-ink); }
+.callout.staff { background: var(--danger-bg); color: var(--danger); }
+.callout.ask { background: var(--bg); color: var(--ink); border-left-color: var(--accent); }
+.empty { text-align: center; color: var(--muted); padding: 40px 0; font-style: italic; }
+footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+footer a { color: var(--accent); }
+
+.pill.trace { font-style: italic; }
+.flag.danger { background: var(--danger-bg); color: var(--danger); }
+.gtk { margin: 2px 0 0; display: grid; gap: 6px; }
+.gtk dt, .gloss dt { font-weight: 700; display: inline; }
+.gtk dt::after { content: ": "; }
+.gtk dd { display: inline; margin: 0; }
+.gh { font-size: 11.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 22px 0 6px; }
+.gloss { margin: 0; display: grid; border-top: 1px solid var(--line); }
+.gloss > div { padding: 11px 6px; border-bottom: 1px solid var(--line); }
+.gloss dt { font-family: var(--font-display); font-size: 20px; font-weight: 600; display: block; }
+.gloss dd { margin: 2px 0 0; max-width: 62ch; }
+
+.vtag { font-family: var(--font-body); font-size: 10.5px; font-weight: 700; letter-spacing: .1em; color: #2f6b4a; border: 1px solid currentColor; padding: 0 5px; vertical-align: 3px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .vtag { color: #7fcf9f; } }
+:root[data-theme="dark"] .vtag { color: #7fcf9f; }
+.price { font-family: var(--font-body); font-size: 13.5px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; margin-left: 4px; vertical-align: 2px; }
+.menuline { font-family: var(--font-display); font-style: italic; font-size: 18px; line-height: 1.35; }
+@media (max-width: 420px) { h1 { font-size: 54px; } .name { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { .caret { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">The Westbury · Staff briefing</p>
+    <h1>Wilde</h1>
+    <p class="sub">Lunch and dinner menu, with prices. Updated 9 November 2026.</p>
+    <div class="search"><input id="q" type="search" placeholder="Search a dish or an ingredient" aria-label="Search dishes and ingredients" autocomplete="off"></div>
+    <div class="filter">
+      <div class="filter-head">
+        <div>
+          <h2>Guest cannot have</h2>
+          <p>Tap an allergen to hide every dish that contains it.</p>
+        </div>
+        <button class="linkbtn" id="clear" hidden>Clear</button>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Allergens"></div>
+    </div>
+  </header>
+  <div class="tabs-bar"><div class="tabs" id="tabs" role="tablist" aria-label="Menu sections"></div></div>
+  <p class="status" id="status" aria-live="polite"></p>
+  <main id="out"></main>
+  <footer>
+    <p>Menu wording, prices and allergens follow the current Wilde menu; plate details follow the Main Kitchen and Pastry MEPs. Allergen 1 is gluten, with its source in brackets. A dish marked “Confirm with kitchen” has a gap in the MEP, so ask before serving an allergic guest. Always check with the kitchen for any allergy.</p>
+    <p>New cheese origins: <a href="https://sheridanscheesemongers.com/product/boyne-valley-blue/">Boyne Valley Blue</a> and <a href="https://sheridanscheesemongers.com/product/cavanbert-230g">Cavanbert</a>, Sheridans Cheesemongers. Other origins come from the March 2026 briefing.</p>
+  </footer>
+</div>
+<script>
+var ALLERGENS = [
+  [1,"Gluten"],[2,"Crustaceans"],[3,"Egg"],[4,"Fish"],[5,"Peanut"],[6,"Soy"],[7,"Dairy"],
+  [8,"Nuts"],[9,"Celery"],[10,"Mustard"],[11,"Sesame"],[12,"Sulphites"],[13,"Lupin"],[14,"Molluscs"]
+];
+var SECTIONS = [
+  ["starters","Oysters & Starters"],["salads","Salads & Greens"],["seafood","Seafood"],["steaks","Steaks"],["classics","Wilde Classics"],["sides","Sides"],["desserts","Desserts"]
+];
+var NOTES = {
+  starters: "",
+  salads: "",
+  seafood: "",
+  steaks: "Dry-aged, grass-fed Irish beef.",
+  classics: "",
+  sides: "",
+  desserts: ""
+};
+/* n name · pr price · v V/VE · m menu wording · a allergens · src gluten/nut sources · i plate components (MEP) · d description · e extra rows · o origin · ask · x staff note · k confirm with kitchen · t traces */
+var DISHES = [
+/* OYSTERS & STARTERS */
+{s:"starters",n:"Carlingford Lough Rock Oysters",pr:"€30",a:[12,14],
+ m:"Six oysters, shallot relish.",
+ i:"6 oysters on crushed ice, lemon wrap, shallot mignonette, samphire, tabasco.",
+ d:"Six rock oysters on crushed ice with lemon, shallot mignonette, samphire and tabasco.",
+ e:[["With champagne","€59 with a glass of Charles Heidsieck Brut Réserve NV (adds sulphites, 12)."]],
+ o:"Carlingford Lough, Co. Louth, about 1.5 hours from Dublin. Each oyster filters over 55 litres of water a day and takes over three years to reach market size. Every tide brings fresh seawater and nutrients into the lough, and fresh water runs in from the mountains, which gives the oysters a rich, distinctive flavour."},
+{s:"starters",n:"Wilde Seafood Platter",pr:"€130",a:[1,2,3,4,6,7,9,10,11,12,14],src:{1:"wheat"},
+ m:"Cold: dill cured salmon, Carlingford Lough rock oyster, seared tuna sashimi. Hot: West Cork mussels, brown crab claws, prawns, crusty bread.",
+ i:"Cold: 4 oysters, 80g dill cured salmon, crushed ice, lemon wrap, samphire, yuzu ponzu, Marie Rose, shallot mignonette, tabasco, pickled ginger. Hot: 120g tuna, teriyaki sauce, 450g mussels, 250g tiger prawns, 250g crab claws, garlic butter, chicken stock, parsley, red chilli rings, ciabatta cut in 4.",
+ d:"A sharing platter in two parts: a cold side of oysters, dill cured salmon and seared tuna, and a hot side of mussels, crab claws and prawns in garlic butter, with crusty bread. Served as a starter or a main."},
+{s:"starters",n:"Beluga Caviar",pr:"€290",a:[1,3,4,7],src:{1:"wheat"},
+ m:"Beluga Huso-Huso, Iran, 30g. Blinis, sour cream and eggs.",
+ i:"30g caviar, grated egg white, grated egg yolk, chopped chives, sour cream, 10–16 blinis.",
+ d:"30g of Beluga caviar served the classic way, with grated egg, chives, sour cream and warm blinis.",
+ o:"Iranian Beluga from the Huso huso sturgeon of the Caspian Sea. Large silver-grey pearls with a smooth, buttery texture and subtle sea notes. The sturgeon takes many years to mature, which is why it is so rare."},
+{s:"starters",n:"Carrot, Ginger & Coconut Soup",pr:"€14",v:"V/VE",a:[1,7],src:{1:"oats, wheat"},
+ m:"Carrot, ginger and coconut soup, chive oil, toasted pumpkin seed.",
+ i:"200ml soup, herb oil, pumpkin seeds; brown bread and butter on the side.",
+ d:"A warming carrot soup with ginger and coconut, finished with chive oil and toasted pumpkin seeds. Served with brown bread and butter. The gluten and dairy come from the bread and butter."},
+{s:"starters",n:"Dill Cured Salmon",pr:"€24",a:[1,3,4,7,10,12],src:{1:"barley, oats, wheat"},
+ m:"Wrights of Marino dill cured salmon, pickled cucumber, sour cream and caviar, Guinness bread.",
+ i:"70g dill cured salmon in thin slices, lemon wrap, pickled cucumber, sour cream, caviar, mix cress, Guinness bread.",
+ d:"Thin slices of dill cured salmon with pickled cucumber, sour cream and caviar, served with Guinness bread.",
+ o:"Wrights of Marino, Howth, Co. Dublin, about 30 minutes from the city centre. Fresh Atlantic salmon is hand-salted and cured for 8 hours, then slow-smoked over oak chippings for another 8. A family-run business with generations of fish-curing tradition."},
+{s:"starters",n:"Kilkeel Scallops",pr:"€28",a:[2,4,6,7,10,11,14],
+ m:"Pan-seared Kilkeel scallops, cauliflower and curry cream, XO relish, crisp pancetta.",
+ i:"3 seared scallops, cauliflower purée, XO sauce, crispy cauliflower, pancetta crisp, toasted sesame seeds, chilli rings, coriander cress.",
+ d:"Three pan-seared scallops on a cauliflower and curry cream, with a savoury XO relish, crispy cauliflower and crisp pancetta. The XO contains shellfish and fish.",
+ o:"Kilkeel Harbour, Co. Down, Northern Ireland. Wild-caught in the Irish Sea and delivered directly from the local boats.",
+ k:"The MEP lists celery (9) in the XO sauce, but the menu does not. Confirm with the kitchen."},
+{s:"starters",n:"Buffalo Burrata",pr:"€24",v:"V",a:[1,7,8,12],src:{1:"wheat",8:"pine nut"},
+ m:"Buffalo milk burrata, warm heirloom tomato and pesto salad, roast pepper coulis, toasted pine nuts and garlic bread.",
+ i:"Burrata, harissa, heirloom tomato, mimosa dressing, pesto, pine nuts, pearl peppers, basil cress, garlic bread, sea salt, pepper, olive oil.",
+ d:"Creamy buffalo burrata with a warm heirloom tomato and pesto salad and a roast pepper coulis, finished with toasted pine nuts. The garlic bread is a baguette toasted with garlic butter and parmesan.",
+ o:"Macroom Buffalo, Macroom, Co. Cork, about 3 hours from Dublin. Made with milk from a 700-strong buffalo herd in Kilnamartyra."},
+{s:"starters",n:"Beef Carpaccio",pr:"€28",a:[1,7,10,12],src:{1:"wheat"},
+ m:"Dry-aged grass-fed Irish beef fillet carpaccio, rocket, parmesan and aged balsamic.",
+ i:"60–70g beef fillet slices, sea salt and pepper, fongo longo, rocket, mimosa dressing, micro parmesan, balsamic glaze.",
+ d:"Paper-thin slices of dry-aged beef fillet with peppery rocket, parmesan and aged balsamic, served with a crisp fongo longo breadstick.",
+ o:"John Stone Grass-Fed Beef, Ballymahon, Co. Longford, about 2 hours from Dublin. Prime loins of grass-fed Irish beef, dry-aged for at least 21 days for flavour and tenderness."},
+{s:"starters",n:"Heritage Beets",pr:"€20",v:"V",a:[1,7,10,12],src:{1:"barley, oats, wheat"},
+ m:"Heritage beets, whipped St. Tola goats curd, orange compote, seeded crackers.",
+ i:"Goat's curd, mixed beetroot, orange compote, agave syrup, frisée, mimosa dressing, seeded cracker, red amaranth (based on supply).",
+ d:"Heritage beetroot with whipped goat's curd and orange compote, a drizzle of agave and a seeded cracker for crunch.",
+ o:"St Tola Goat's Cheese, Ennistymon, Co. Clare, about 2 hours from Dublin. Handcrafted for over 30 years, from fresh and soft to Gouda-style hard cheeses."},
+{s:"starters",n:"Pots of Prawns",pr:"€26",a:[1,2,7,9,12],src:{1:"wheat"},
+ m:"Pots of prawns, garlic butter and white wine sauce, crusty bread.",
+ i:"8 tiger prawns, white wine, chicken sauce, garlic butter, parsley, red chilli rings, scallions, garlic bread, garlic aioli.",
+ d:"Eight tiger prawns in a garlic butter and white wine sauce with chilli and scallions, served with crusty garlic bread.",
+ k:"The MEP lists a garlic aioli (egg 3, mustard 10) that the menu does not. Confirm whether it is still served."},
+{s:"starters",n:"Wilde Dublin Bay Prawn Cocktail",pr:"€35",a:[1,2,3,4,9,10,12],src:{1:"barley"},
+ m:"Wilde Dublin Bay prawn cocktail.",
+ i:"Iceberg, radicchio, cucumber julienne, mimosa dressing, 8–9 Dublin Bay prawns, Marie Rose, cayenne pepper, lemon wedge.",
+ d:"Crisp iceberg, radicchio and cucumber topped with 8–9 Dublin Bay prawns in classic Marie Rose, with cayenne and a lemon wedge.",
+ o:"Dublin Bay prawns, also known as langoustine or scampi. These small, lobster-like prawns were first regularly landed in Dublin Bay and are prized for their sweet, delicate flavour."},
+
+/* SALADS & GREENS */
+{s:"salads",n:"Classic Caesar Salad",pr:"€17",a:[1,3,4,6,7,10,12],src:{1:"barley, wheat"},
+ m:"Classic Caesar salad, pancetta, rosemary croutons and parmesan.",
+ i:"Baby gem, chopped garlic, salt, pepper, grated parmesan, croutons, Caesar dressing, micro parmesan, pancetta lardons.",
+ d:"Crisp baby gem with pancetta, rosemary croutons and parmesan in a classic Caesar dressing. The dressing contains fish (anchovy)."},
+{s:"salads",n:"Superfood Salad",pr:"€20",v:"VE",a:[1,6,10,11],src:{1:"wheat"},
+ m:"Superfood salad of mixed grains, roasted onion squash, broccoli, kale, bean sprouts, sesame and chilli dressing, pomegranate seeds.",
+ i:"Lentils, quinoa, broccoli florets, kale, red chilli rings, sliced shallot, bean sprouts, onion squash, sesame dressing, toasted sesame seeds, pomegranate seeds, mix cress.",
+ d:"Lentils and quinoa with roasted onion squash, broccoli, kale and bean sprouts in a sesame and chilli dressing, with pomegranate on top. Vegan."},
+{s:"salads",n:"Endive Salad",pr:"€20",v:"V/VE",a:[7,8,10,12],src:{8:"walnut"},
+ m:"Endive salad, Cashel Blue cheese, pear, walnut, honey and wholegrain mustard dressing.",
+ i:"Blue cheese dressing, red endive, endive, frisée, pear, walnut, honey and mustard dressing, Cashel Blue, red amaranth.",
+ d:"Red and white endive with frisée, pear and walnuts in a honey and wholegrain mustard dressing, topped with Cashel Blue. A vegan version is available."},
+{s:"salads",n:"Salad add-ons",a:[2,4,7,10],
+ m:"Add grilled chicken, tiger prawns, avocado, Toons Bridge halloumi or seared tuna.",
+ e:[["Grilled chicken","€8 · Dairy, mustard (7, 10)"],["Tiger prawns","€14 · Crustaceans, fish, dairy, mustard (2, 4, 7, 10)"],["Avocado","€7 · none listed"],["Toons Bridge halloumi","€7 · Dairy (7)"],["Seared tuna","€16 · Fish, mustard (4, 10)"]],
+ d:"Add to any salad. Allergens depend on the add-on."},
+
+/* SEAFOOD */
+{s:"seafood",n:"Market Catch",pr:"POA",a:[4,7,12],
+ m:"Market catch, potato mousseline, tenderstem broccoli, sauce vierge and lemon butter.",
+ i:"180g fish, mash potato, tenderstem broccoli, sauce vierge, lemon butter.",
+ d:"A 180g fillet of the day's fish with silky potato mousseline, tenderstem broccoli and a fresh sauce vierge, finished with lemon butter.",
+ e:[["Fish and price","Halibut €46, John Dory €50, Cod €35, Hake €34, Seabass €33. Add prawn €6 (crustaceans, 2)."]],
+ o:"Cod comes from Kilmore Quay, Co. Wexford, a fishing village near the Saltee Islands, caught by local fishermen using sustainable methods. Halibut comes from Norway.",
+ x:"When halibut is available it is served without the prawn."},
+{s:"seafood",n:"Dover Sole",pr:"€62",a:[4,7],
+ m:"Dover sole, grilled or meunière.",
+ i:"Sole, fried capers, burnt butter, parsley, lemon wrap, ratte potatoes.",
+ d:"A classic Dover sole with crispy capers, burnt butter, parsley and ratte potatoes. Delicate and buttery.",
+ ask:"Would you like your sole grilled or à la meunière? On the bone or off the bone?",
+ k:"À la meunière means the fish is dusted in flour, which adds gluten (1). The menu lists only fish and dairy. Confirm with the kitchen."},
+{s:"seafood",n:"Miso Glazed Organic Salmon",pr:"€38",a:[1,4,6,9,11],src:{1:"wheat"},
+ m:"Miso glazed organic salmon fillet, sweet potato, teriyaki pak choi, shimeji mushrooms, sesame, chilli and scallion dashi.",
+ i:"180g salmon, miso glaze, sweet potato, ½ pak choi, teriyaki sauce, shimeji mushrooms, sesame seed, scallions and chilli rings, dashi.",
+ d:"Miso-glazed salmon on sweet potato with teriyaki pak choi and shimeji mushrooms, in a light chilli and scallion dashi.",
+ o:"Clare Island, Co. Mayo, about 4 hours from Dublin. Sustainably farmed organic salmon from Atlantic waters, raised without antibiotics or artificial additives."},
+{s:"seafood",n:"Seafood Risotto",pr:"€36",a:[2,4,7,10,12,14],
+ m:"Seafood risotto, salmon, prawn, mussels, tomato jam and Café de Paris butter.",
+ i:"Risotto base, tomato jam, 3 prawns, salmon, halibut, 5 mussels, white wine, Café de Paris butter, lemon juice.",
+ d:"A creamy risotto with sweet tomato jam, topped with prawns, salmon, halibut and mussels. Cooked with wine and finished with Café de Paris butter and lemon."},
+
+/* STEAKS */
+{s:"steaks",n:"Sirloin 250g",pr:"€48",a:[7,10,12],
+ m:"Served with Pont Neuf chips and your choice of sauce.",
+ i:"Steak, melted onions, cherry tomato on the vine, Pont Neuf chips, watercress, mimosa dressing, sauce.",
+ d:"From the rear back. Firm texture, robust flavour, medium fat. For guests who want a balance of flavour and tenderness."},
+{s:"steaks",n:"Rib Eye 250g",pr:"€57",a:[7,10,12],
+ m:"Served with Pont Neuf chips and your choice of sauce.",
+ i:"Steak, melted onions, cherry tomato on the vine, Pont Neuf chips, watercress, mimosa dressing, sauce.",
+ d:"From the rib, well-marbled. Juicy and tender with full beef flavour. For guests who want rich and indulgent."},
+{s:"steaks",n:"Fillet 200g",pr:"€58",a:[7,10,12],
+ m:"Served with Pont Neuf chips and your choice of sauce.",
+ i:"Steak, melted onions, cherry tomato on the vine, Pont Neuf chips, watercress, mimosa dressing, sauce.",
+ d:"From the tenderloin, very lean. Extremely tender with a mild flavour. For guests who want a melt-in-the-mouth steak."},
+{s:"steaks",n:"Steak sauces and chips",a:[1,3,4,7,9,10,12],src:{1:"barley"},
+ m:"Pont Neuf chips and a choice of béarnaise, peppercorn, Wilde smoked or Café de Paris.",
+ e:[["Pont Neuf chips","Egg, celery, mustard (3, 9, 10)"],["Béarnaise","Egg, dairy, mustard, sulphites (3, 7, 10, 12)"],["Peppercorn","Dairy, celery, sulphites (7, 9, 12)"],["Wilde smoked","Gluten from barley, fish, celery (1, 4, 9)"],["Café de Paris","Fish, dairy, mustard (4, 7, 10)"]],
+ d:"Every steak comes with chips and one sauce. Check the sauce's allergens as well as the steak's.",
+ x:"Wilde smoked sauce contains barley (gluten). Not for coeliac guests."},
+{s:"steaks",n:"Surf & Turf",a:[2,4,7,10],
+ m:"Add to your choice of steak.",
+ e:[["Tiger prawns","€14 · Crustaceans, fish, dairy, mustard (2, 4, 7, 10)"],["Lobster tail, half or full","€24 / €48 · Crustaceans, fish, dairy, mustard (2, 4, 7, 10)"],["Sautéed wild mushrooms","€7 · Dairy (7)"]],
+ i:"Prawns or lobster with Café de Paris butter and a lemon wrap. Mushrooms with garlic butter and parsley.",
+ d:"Add-ons for any steak."},
+{s:"steaks",n:"Chateaubriand for Two",pr:"€125",a:[3,7,9,10,12],
+ m:"Centre cut beef fillet 500g. Wild mushrooms, confit tomato, Pont Neuf chips and selection of sauce.",
+ i:"500g Chateaubriand, melted onions, mixed mushrooms, cherry tomato on the vine, Pont Neuf chips x2, watercress, mimosa dressing, béarnaise, peppercorn sauce.",
+ d:"500g of the most tender centre cut of the fillet, carved for two, with wild mushrooms, confit tomato, chips and a selection of sauces.",
+ o:"John Stone Grass-Fed Beef, Ballymahon, Co. Longford, about 2 hours from Dublin. Natural grass-fed Irish beef, dry-aged for at least 21 days.",
+ x:"If the guest chooses Wilde smoked sauce, it contains barley (gluten)."},
+
+/* WILDE CLASSICS */
+{s:"classics",n:"Herb Marinated Half Chicken",pr:"€34",a:[3,7,9,10,12],
+ m:"Herb marinated chargrilled half chicken, crisp parmesan polenta, beluga lentils and vegetable caponata, garlic aioli and balsamic jus.",
+ i:"Grilled spatchcock chicken, garlic aioli, polenta, lentils, ratatouille, pearl peppers, salsa verde, jus, balsamic glaze, pea shoots.",
+ d:"Half a chargrilled, herb-marinated chicken with crisp parmesan polenta, beluga lentils and a sweet-sour vegetable caponata, finished with garlic aioli and balsamic jus."},
+{s:"classics",n:"Dry-aged Beef Burger",pr:"€32",a:[1,3,4,7,9,10,12],src:{1:"barley, wheat"},
+ m:"Dry-aged beef burger, Dubliner cheddar, dry cured bacon and caramelised onions.",
+ i:"Brioche bun, mustard mayo, lettuce, tomato, pickle, burger, steak sauce, caramelised onions, Dubliner Cheddar, crispy bacon.",
+ d:"A dry-aged beef burger in a brioche bun with Dubliner cheddar, dry cured bacon and caramelised onions.",
+ o:"John Stone Grass-Fed Beef, Ballymahon, Co. Longford, dry-matured for a minimum of 21 days.",
+ x:"The burger patty itself contains gluten."},
+{s:"classics",n:"Skeaghanore Duck Breast",pr:"€46",a:[7,8,9,10,12],src:{8:"almond, cashew, hazelnut, pistachio"},
+ m:"Skeaghanore duck breast, onion squash, braised cabbage, Amarena cherry gastrique, toasted nuts.",
+ i:"Duck breast (sous vide from chilled at 62°C for 50 min), onion squash, squash purée, braised cabbage, cherries, jus, crispy kale, nut crumb.",
+ d:"Tender duck breast with a delicate pink centre, on onion squash and braised cabbage, with a sweet-sharp Amarena cherry gastrique and a crunchy toasted nut crumb.",
+ o:"Skeaghanore Duck, West Cork, about 3 hours from Dublin. Producing premium duck since 1996, with free-roaming ducks that graze in the fields."},
+{s:"classics",n:"Wicklow Lamb Rack",pr:"€56",a:[1,7,9,10,12],src:{1:"wheat"},
+ m:"Wicklow lamb rack, herb crust, fondant potato, cream of root vegetables, fine beans and blackberry jus.",
+ i:"Lamb rack, American mustard, herb crust, fondant potatoes, vegetable purée, 3D carrots, 3D celeriac, green beans, butter, blackberry, sour cream, jus, pea shoots.",
+ d:"A lamb rack with a herb crust and a hint of mustard, with a buttery fondant potato, a cream of root vegetables and fine beans, finished with a blackberry jus."},
+{s:"classics",n:"Masala",pr:"€33",v:"VE",a:[8,10],src:{8:"almond"},
+ m:"Butter chicken masala or spinach, chickpeas and squash masala (vegan). Basmati rice and poppadom.",
+ i:"Curry sauce, almond flakes, rose petals, coriander cress, poppadom, basmati rice, mango pickle. Chicken: 5 pieces chicken breast tikka. Vegan: spinach, chickpeas, squash.",
+ d:"A warm, creamy masala with a choice of butter chicken or a vegan spinach, chickpea and squash version. Topped with almond flakes, rose petals and coriander, served with basmati rice, poppadom and mango pickle.",
+ k:"Butter chicken is usually made with butter or cream, but the menu lists no dairy (7). Confirm with the kitchen."},
+{s:"classics",n:"Gluten-free Penne Rigate",pr:"€28",v:"VE",a:[8],src:{8:"pine nut"},
+ m:"Gluten-free penne rigate, sun blushed cherry tomatoes, fine beans, rocket and pesto.",
+ i:"Gluten-free penne, sun-blushed tomatoes, cherry tomatoes, green beans, rocket, pesto, vegan parmesan, pine nuts.",
+ d:"Vegan and gluten-free: penne with pesto, fine beans, peppery rocket and sweet tomatoes, with pine nuts and vegan parmesan."},
+{s:"classics",n:"Wild Mushroom Risotto",pr:"€34",v:"V",a:[7,12],
+ m:"Wild mushroom risotto, truffle salt and pecorino.",
+ i:"Risotto base, mushroom purée, cream, mixed mushrooms, garlic butter, parsley, truffle salt, truffle oil, grated pecorino.",
+ d:"A creamy, earthy risotto with mushroom purée and sautéed wild mushrooms, finished with truffle and pecorino. Cooked with wine."},
+
+/* SIDES */
+{s:"sides",n:"Potatoes",pr:"€8",v:"V/VE",a:[3,7,9,10],
+ m:"Fries, heritage, hand-cut chips or mashed.",
+ e:[["Fries","Egg, celery, mustard (3, 9, 10)"],["Heritage potatoes","Boiled with butter and parsley · Dairy (7)"],["Hand-cut chips","Egg, celery, mustard (3, 9, 10)"],["Mashed","Dairy (7)"]],
+ d:"Allergens depend on the potato chosen."},
+{s:"sides",n:"Spinach",pr:"€8",v:"V/VE",a:[7],
+ m:"Spinach: steamed, buttered or olive oil.",
+ i:"Large leaf spinach, stalks removed.",
+ d:"Dairy only if buttered. Steamed or with olive oil, it is vegan."},
+{s:"sides",n:"Glazed Carrots",pr:"€7",v:"V",a:[7,8],src:{8:"almond"},
+ m:"Glazed carrots, sage butter, toasted almonds.",
+ i:"3D carrot, sage, butter, toasted almonds."},
+{s:"sides",n:"Green Beans",pr:"€8",a:[7],
+ m:"Green beans, shallots and bacon lardons.",
+ i:"Green beans, confit shallots, bacon."},
+{s:"sides",n:"Broccoli",pr:"€10",v:"VE",a:[12],
+ m:"Steamed tenderstem broccoli, chilli and lemon.",
+ i:"Broccoli, mimosa dressing, preserved lemon, red chilli rings."},
+{s:"sides",n:"Gem Heart Salad",pr:"€11",v:"VE",a:[12],
+ m:"Gem heart salad with Gordal olives, cherry tomatoes and mimosa.",
+ i:"Baby gem, heirloom cherry tomatoes, rocket, Gordal olives, mimosa dressing, cress."},
+{s:"sides",n:"Crispy Cauliflower",pr:"€14",v:"VE",a:[10],
+ m:"Crispy cauliflower, curry aioli, mango, mint and coriander.",
+ i:"Salt and pepper cauliflower, curry aioli, pomegranate pearls, coriander cress, mint and coriander aioli, mango chutney."},
+
+/* DESSERTS */
+{s:"desserts",n:"Irish Cheese Selection",v:"V",a:[1,7,8,12],src:{1:"oats, wheat",8:"walnut"},
+ m:"Wilde's local Irish seasonal cheese selection. Fruit chutney, oat biscuits and black grapes.",
+ i:"Coolattin Mature Cheddar, Boyne Valley Blue, Cavanbert, 40g of each; fruit chutney, oat crackers, black grapes, apricots, toasted walnuts.",
+ d:"Three Irish farmhouse cheeses from Sheridans Cheesemongers, mature, blue and soft, with fruit chutney, oat biscuits, grapes and walnuts. A savoury finish for guests who skip sweet.",
+ e:[["Coolattin Mature Cheddar","Coolattin Farm, Co. Wicklow. A traditional Irish farmhouse cheddar from pasture-fed cows."],["Boyne Valley Blue","A blue goat's milk cheese made by Michael and Jenny Finegan on their family farm in the Boyne Valley, Co. Meath. Robust and full-flavoured, with a firm, chalky texture."],["Cavanbert","A camembert-style cheese made by Corleggy Cheeses in Belturbet, Co. Cavan, from raw cow's milk. Rich and creamy with a lactic tang and a soft rind."]],
+ x:"The cheeses are seasonal, so check today's three with the kitchen."},
+{s:"desserts",n:"Classic Crème Brûlée",v:"V",a:[1,3,7,8],src:{1:"wheat",8:"almond"},
+ m:"Classic crème brûlée and Irish shortbread.",
+ i:"Crème brûlée, shortbread, flowers.",
+ d:"Smooth vanilla custard under a crisp caramelised top, with buttery Irish shortbread."},
+{s:"desserts",n:"Chocolate Fondant",v:"V",a:[1,3,6,7],src:{1:"wheat"},
+ m:"Cru Virunga chocolate fondant, honeycomb and salt caramel ice cream.",
+ i:"Fondant, chocolate disc, salted caramel, caramel crumble, salted caramel ice cream.",
+ d:"A warm chocolate fondant with a molten centre, honeycomb crunch and salted caramel ice cream. The richest dessert on the menu."},
+{s:"desserts",n:"Apple & Blackberry Crumble Pie",v:"V",a:[1,3,6,7,8],src:{1:"wheat",8:"almond"},
+ m:"Apple and blackberry crumble pie, vanilla bean ice cream.",
+ i:"Tart, blackberry gel, apple compote, crumble, anglaise, vanilla ice cream.",
+ d:"A buttery pie with apple compote, sharp blackberry and a crunchy crumble, with anglaise and vanilla bean ice cream."},
+{s:"desserts",n:"Cranberry Pavlova",a:[1,3,6,7,12],src:{1:"wheat"},
+ m:"Cranberry pavlova.",
+ i:"Meringue, cranberry compote, redcurrant, white chocolate namelaka, tuile, lemon balm.",
+ d:"Crisp meringue with tart cranberry compote and redcurrants, softened by white chocolate namelaka, with a crisp tuile and lemon balm."},
+{s:"desserts",n:"Guinness & Dark Chocolate Cake",v:"V",a:[1,3,6,7,12],src:{1:"barley, wheat"},
+ m:"Guinness and dark chocolate cake, raspberry sauce.",
+ i:"Guinness sponge, chocolate ganache, raspberry gel, salted caramel crumble, chocolate tuile.",
+ d:"A malty Guinness sponge with dark chocolate ganache, cut by a sharp raspberry sauce. Salted caramel crumble and a chocolate tuile add crunch. Guinness is brewed with barley."},
+{s:"desserts",n:"Golden Pineapple",v:"VE",a:[1,12],src:{1:"wheat"},t:[1,6,7,8],
+ m:"Golden pineapple, citrus fruits, lime sorbet.",
+ i:"Pineapple, lime syrup, kiwi, dragon fruit, pomelo, pineapple gel, flower, mint leaf, lime sorbet.",
+ d:"A fresh tropical fruit plate of pineapple, kiwi, dragon fruit and pomelo with lime syrup and mint, served with lime sorbet. The lightest dessert on the menu."},
+{s:"desserts",n:"Scúp Gelato & Sorbet",v:"V/VE",a:[1,3,7,8,12],src:{1:"wheat"},t:[1,6,7,8],
+ m:"Scúp natural Irish gelato (3, 7, 8, varies by flavour) and sorbet selection (1, 12).",
+ i:"3 scoops, raspberry tuile.",
+ d:"Handmade Irish gelato from Wexford, using Irish dairy and natural ingredients. Gelato is vegetarian, sorbet is vegan.",
+ e:[["Gelato flavours","Vanilla, chocolate, pistachio, hazelnut, salted caramel, strawberry, coconut."],["Sorbet flavours","Lemon, coconut, lemon and basil, blood orange, mango, strawberry, raspberry, champagne."],["Allergens by type","Gelato: egg, dairy, nuts (3, 7, 8), varies by flavour. Sorbet: gluten from wheat, sulphites (1, 12)."]],
+ k:"The raspberry tuile has no allergens listed. Check with the kitchen."}
+];
+
+var GLOSSARY = [
+/* group, term, definition, match keywords (lowercase) */
+["Sauces and flavours","Miso glaze","A glaze made from miso, a fermented soybean paste from Japan. Salty, slightly sweet and deeply savoury (umami). Miso usually contains soy.",["miso"]],
+["Sauces and flavours","Teriyaki","A Japanese sweet and savoury glaze of soy sauce, mirin (sweet rice wine) and sugar. Glossy and sticky.",["teriyaki"]],
+["Sauces and flavours","Dashi","A Japanese stock, traditionally made from kombu seaweed and dried bonito (fish) flakes. Light but full of savoury umami flavour. Contains fish.",["dashi"]],
+["Sauces and flavours","XO sauce","A Hong Kong sauce of dried seafood such as scallop and shrimp, with chilli and garlic. Savoury and gently spicy. Contains shellfish and fish.",["xo sauce"]],
+["Sauces and flavours","Yuzu ponzu","A citrus and soy dipping sauce made with yuzu, a fragrant Japanese citrus that tastes like a cross of lemon, lime and grapefruit.",["ponzu"]],
+["Sauces and flavours","Shallot mignonette","The classic oyster dressing: finely chopped shallot in red wine vinegar.",["mignonette"]],
+["Sauces and flavours","Marie Rose","The classic prawn cocktail sauce: mayonnaise with tomato ketchup and a dash of spice.",["marie rose"]],
+["Sauces and flavours","Café de Paris butter (CDP)","A savoury butter flavoured with herbs, spices, mustard and anchovy. Contains fish, milk and mustard.",["cdp","café de paris"]],
+["Sauces and flavours","Sauce vierge","A fresh French sauce of olive oil, diced tomato, lemon and herbs, served just warm.",["vierge"]],
+["Sauces and flavours","Béarnaise","A rich French sauce of egg yolk and butter, flavoured with tarragon and a shallot and vinegar reduction. The classic steak sauce.",["béarnaise"]],
+["Sauces and flavours","Jus","A concentrated sauce made from the meat's roasting juices and stock. Lighter than gravy.",["jus"]],
+["Sauces and flavours","Harissa","A North African paste of chilli, roasted peppers and spices. Warm, smoky, gentle heat.",["harissa"]],
+["Sauces and flavours","Salsa verde","A green herb sauce of parsley, capers and olive oil. Fresh and sharp.",["salsa verde"]],
+["Sauces and flavours","Pesto","A sauce of basil, pine nuts, olive oil and cheese.",["pesto"]],
+["Sauces and flavours","Truffle","An aromatic underground fungus with an earthy, musky flavour. Here used as truffle oil and truffle salt.",["truffle"]],
+["Ingredients","Samphire","A salty, crunchy sea vegetable that grows on the coast. Pairs naturally with seafood.",["samphire"]],
+["Ingredients","Blinis","Small, thick, soft pancakes served warm with caviar.",["blinis"]],
+["Ingredients","Burrata","An Italian-style fresh cheese: a mozzarella shell filled with cream and soft curd. Very creamy inside.",["burrata"]],
+["Ingredients","Fongo longo","A long, thin, crispy breadstick served with the carpaccio.",["fongo longo"]],
+["Ingredients","Pancetta","Italian cured pork belly, similar to unsmoked bacon.",["pancetta"]],
+["Ingredients","Frisée","Curly endive: a frilly salad leaf with a slightly bitter taste.",["frisée"]],
+["Ingredients","Radicchio","A red Italian chicory with a pleasantly bitter crunch.",["radicchio"]],
+["Ingredients","Endive","Crisp, pale chicory leaves with a light bitterness. Red endive is the same plant in red.",["endive"]],
+["Ingredients","Cashel Blue","An Irish blue cheese from Co. Tipperary. Creamy and milder than most blues.",["cashel blue"]],
+["Ingredients","Gordal olives","Large, meaty green olives from Spain. The name means \"the fat one\".",["gordal"]],
+["Ingredients","Pak choi","A Chinese cabbage with crunchy white stems and tender green leaves.",["pak choi"]],
+["Ingredients","Shimeji mushrooms","Small Japanese mushrooms that grow in clusters. Firm bite, mild nutty flavour.",["shimeji"]],
+["Ingredients","Ratte potatoes","Small French waxy potatoes with a buttery, slightly nutty taste.",["ratte"]],
+["Ingredients","Polenta","Italian cornmeal, cooked here until soft and creamy.",["polenta"]],
+["Ingredients","Pecorino","A hard Italian cheese made from sheep's milk. Salty and sharp.",["pecorino"]],
+["Ingredients","Poppadom","A thin, crisp Indian wafer, usually made from lentil flour.",["poppadom"]],
+["Ingredients","Tikka","Pieces of chicken marinated in spices, traditionally with yoghurt, then grilled.",["tikka"]],
+["Ingredients","Ratatouille","A Provençal dish of slow-cooked courgette, aubergine, peppers and tomato.",["ratatouille"]],
+["Cuts and cooking","Carpaccio","Raw beef sliced paper-thin, served cold.",["carpaccio"]],
+["Cuts and cooking","Chateaubriand","A thick cut from the centre of the beef fillet, the most tender part, for two people.",["chateaubriand"]],
+["Cuts and cooking","Spatchcock","A chicken with the backbone removed and opened out flat, so it grills evenly and stays juicy.",["spatchcock"]],
+["Cuts and cooking","Sous vide","French for \"under vacuum\": food sealed in a bag and cooked in a water bath at an exact temperature. Very even and tender.",["sous vide"]],
+["Cuts and cooking","À la meunière","Fish lightly dusted in flour and pan-fried in butter, finished with lemon and parsley. The flour adds wheat.",["meunière"]],
+["Cuts and cooking","Fondant potatoes","Thick rounds of potato browned, then slow-cooked in butter and stock until soft inside.",["fondant potatoes"]],
+["Cuts and cooking","Dry-aged beef","Beef hung in a cold room for weeks. It loses moisture, so the flavour concentrates and the meat becomes more tender.",["dry-aged","dry-matured"]],
+["Desserts","Namelaka","A light, whipped white chocolate cream. The name is Japanese for \"creamy\".",["namelaka"]],
+["Desserts","Tuile","A thin, crisp biscuit, named after the curved French roof tile.",["tuile"]],
+["Desserts","Anglaise","A pouring vanilla custard (crème anglaise).",["anglaise"]],
+["Desserts","Gel","Fruit purée set into a smooth, spoonable jelly.",["gel"]],
+["Desserts","Compote","Fruit cooked slowly with a little sugar until soft.",["compote"]],
+["Desserts","Ganache","Chocolate melted with cream into a smooth, rich filling or topping.",["ganache"]],
+["Desserts","Pavlova","A meringue with a crisp shell and a soft, marshmallowy centre.",["pavlova"]],
+["Desserts","Gelato vs sorbet","Gelato is Italian-style ice cream, denser and silkier than regular ice cream, made with milk. Sorbet is made from fruit and sugar, with no dairy in the recipe. Scúp says both may contain traces of gluten, soy, nuts and dairy.",["sorbet","gelato","ice cream"]],
+["Producers","Sheridans","Sheridans Cheesemongers, the Irish cheese shop that selects and supplies our cheese board. They work with Irish farmhouse cheesemakers and look after the cheeses until they are ready to serve.",["sheridans"]]
+];
+GLOSSARY = GLOSSARY.concat([
+["Allergens","Gluten (1)","Allergen 1 covers all cereals with gluten: wheat, barley, rye and oats. The menu says which one, e.g. 1 (barley). A coeliac guest must avoid all of them.",["gluten"]],
+["Sauces and flavours","Coulis","A smooth, pourable purée of fruit or vegetables, here roast pepper.",["coulis"]],
+["Sauces and flavours","Gastrique","A sweet-sour sauce of caramelised sugar and vinegar, here with Amarena cherries.",["gastrique"]],
+["Ingredients","Amarena cherries","Small, dark Italian sour cherries preserved in syrup.",["amarena"]],
+["Ingredients","Caponata","A Sicilian sweet-sour vegetable stew of aubergine, peppers, tomato, capers and vinegar.",["caponata"]],
+["Ingredients","Rock oysters","The most common farmed oyster in Ireland: deep cup, firm meat, clean briny taste.",["rock oyster"]],
+["Ingredients","Sashimi","Raw fish sliced thin, Japanese style. Our tuna is seared on the outside and raw inside.",["sashimi"]],
+["Ingredients","Honeycomb","Crunchy, airy toffee made by adding bicarbonate of soda to hot caramel.",["honeycomb"]],
+["Cuts and cooking","Potato mousseline","Very smooth, light mashed potato enriched with butter and cream.",["mousseline"]],
+["Cuts and cooking","Pont Neuf chips","Thick, neatly cut chips, named after the oldest bridge in Paris.",["pont neuf"]]
+]);
+GLOSSARY.forEach(function (t) { if (t[1] === "Gelato vs sorbet") t[2] = "Gelato is Italian-style ice cream, denser and silkier than regular ice cream, made with milk. Sorbet is made from fruit and sugar with no dairy in the recipe, so it is vegan. Scúp warns both may contain traces of gluten, soy, nuts and dairy."; });
+
+var state = { q: "", sel: {}, sec: "all" };
+var out = document.getElementById("out");
+var statusEl = document.getElementById("status");
+var clearBtn = document.getElementById("clear");
+
+function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function markAl(t) { return esc(t).replace(/\(([\d, ]+)\)/g, function (m) { return '<span class="al">' + m + "</span>"; }); }
+function alLab(d, n) { var s = d.src && d.src[n]; return allergenName(n) + (s ? " (" + s + ")" : ""); }
+function head(d) { return (d.v ? ' <span class="vtag">' + d.v + "</span>" : "") + (d.pr ? ' <span class="price">' + d.pr + "</span>" : ""); }
+function allergenName(n) { for (var i = 0; i < ALLERGENS.length; i++) if (ALLERGENS[i][0] === n) return ALLERGENS[i][1]; return ""; }
+function selList() { return Object.keys(state.sel).filter(function (k) { return state.sel[k]; }).map(Number); }
+
+function buildChips() {
+  var box = document.getElementById("chips");
+  ALLERGENS.forEach(function (al) {
+    var b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.id = "chip-" + al[0];
+    b.setAttribute("aria-pressed", "false");
+    b.innerHTML = "<b>" + al[0] + "</b>" + al[1];
+    b.addEventListener("click", function () {
+      state.sel[al[0]] = !state.sel[al[0]];
+      b.setAttribute("aria-pressed", state.sel[al[0]] ? "true" : "false");
+      render();
+    });
+    box.appendChild(b);
+  });
+}
+function buildTabs() {
+  var box = document.getElementById("tabs");
+  [["all", "All"]].concat(SECTIONS, [["glossary", "Glossary"]]).forEach(function (s) {
+    var b = document.createElement("button");
+    b.className = "tab"; b.type = "button"; b.setAttribute("role", "tab"); b.id = "tab-" + s[0];
+    b.setAttribute("aria-selected", s[0] === state.sec ? "true" : "false");
+    b.textContent = s[1];
+    b.addEventListener("click", function () {
+      state.sec = s[0];
+      Array.prototype.forEach.call(box.children, function (c) { c.setAttribute("aria-selected", c === b ? "true" : "false"); });
+      render();
+      window.scrollTo(0, 0);
+    });
+    box.appendChild(b);
+  });
+}
+
+function row(label, html) { return '<div class="row"><span class="lab">' + label + "</span><p>" + html + "</p></div>"; }
+
+function kwRe(k) { return new RegExp("(^|[^a-zà-ÿ])" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^a-zà-ÿ])", "i"); }
+function termsFor(d) {
+  var text = (d.n + " " + (d.m || "") + " " + (d.i || "") + " " + (d.d || "") + " " + (d.ask || "") + " " + (d.e ? d.e.map(function (e) { return e.join(" "); }).join(" ") : "")).toLowerCase();
+  return GLOSSARY.filter(function (t) { return t[3].some(function (k) { return kwRe(k).test(text); }); });
+}
+function card(d, filtering) {
+  var pills = d.a.length
+    ? d.a.map(function (n) { return '<span class="pill"><i>' + n + "</i>" + alLab(d, n) + "</span>"; }).join("")
+    : '<span class="pill none">None listed</span>';
+  var flag = d.k && filtering ? '<span class="flag">Confirm with kitchen</span>' : "";
+  var tr = d.t ? d.t.filter(function (n) { return d.a.indexOf(n) === -1; }) : [];
+  var trHit = tr.filter(function (n) { return selList().indexOf(n) !== -1; });
+  if (tr.length) pills += '<span class="pill trace">May contain traces: ' + tr.map(allergenName).join(", ") + "</span>";
+  if (trHit.length) flag += '<span class="flag danger">Traces of ' + trHit.map(allergenName).join(", ").toLowerCase() + "</span>";
+  var h = '<details><summary><div class="title-row"><span class="name">' + esc(d.n) + head(d) + '</span><span class="caret" aria-hidden="true"></span></div>';
+  h += '<div class="pills">' + pills + flag + "</div></summary><div class=\"body\">";
+  if (d.m) h += '<div class="row"><span class="lab">On the menu</span><p class="menuline">' + esc(d.m) + "</p></div>";
+  if (d.i) h += row("On the plate", markAl(d.i));
+  if (d.d) h += row("Description", esc(d.d));
+  if (d.e) d.e.forEach(function (e) { h += row(esc(e[0]), esc(e[1])); });
+  if (d.o) h += row("Origin", esc(d.o));
+  var g = termsFor(d);
+  if (g.length) h += '<div class="row"><span class="lab">Good to know</span><dl class="gtk">' + g.map(function (t) { return "<div><dt>" + esc(t[1]) + "</dt> <dd>" + esc(t[2]) + "</dd></div>"; }).join("") + "</dl></div>";
+  if (d.t) h += '<div class="callout staff"><span class="lab">May contain traces</span>The Scúp gelato and sorbet may contain traces of gluten, soy, nuts and dairy (producer\'s warning).</div>';
+  if (d.ask) h += '<div class="callout ask"><span class="lab">Ask the guest</span>' + esc(d.ask) + "</div>";
+  if (d.x) h += '<div class="callout staff"><span class="lab">Staff note</span>' + esc(d.x) + "</div>";
+  if (d.k) h += '<div class="callout check"><span class="lab">Confirm with kitchen</span>' + esc(d.k) + "</div>";
+  return h + "</div></details>";
+}
+
+function render() {
+  var q = state.q.trim().toLowerCase();
+  var sel = selList();
+  var filtering = sel.length > 0;
+  clearBtn.hidden = !filtering;
+  var shown = 0, hidden = 0, html = "";
+  SECTIONS.forEach(function (sec) {
+    if (state.sec !== "all" && state.sec !== sec[0]) return;
+    var items = DISHES.filter(function (d) { return d.s === sec[0]; });
+    var cards = [];
+    items.forEach(function (d) {
+      var text = (d.n + " " + (d.m || "") + " " + (d.i || "") + " " + (d.d || "") + " " + (d.o || "")).toLowerCase();
+      if (q && text.indexOf(q) === -1) return;
+      var conflict = sel.some(function (n) { return d.a.indexOf(n) !== -1; });
+      if (conflict) { hidden++; return; }
+      shown++;
+      cards.push(card(d, filtering));
+    });
+    if (!cards.length) return;
+    html += "<section><h2>" + sec[1] + "<span>" + cards.length + "</span></h2>";
+    if (NOTES[sec[0]]) html += '<p class="note">' + esc(NOTES[sec[0]]) + "</p>";
+    html += '<div class="list">' + cards.join("") + "</div></section>";
+  });
+  if (state.sec === "all" || state.sec === "glossary") {
+    var gl = GLOSSARY.filter(function (t) { return !q || (t[1] + " " + t[2]).toLowerCase().indexOf(q) !== -1; });
+    if (gl.length) {
+      var groups = {};
+      gl.forEach(function (t) { (groups[t[0]] = groups[t[0]] || []).push(t); });
+      html += '<section id="glossary-sec"><h2>Glossary<span>' + gl.length + '</span></h2><p class="note">Words a guest may ask about, in plain English.</p>';
+      Object.keys(groups).forEach(function (k) {
+        html += '<h3 class="gh">' + esc(k) + '</h3><dl class="gloss">' + groups[k].map(function (t) { return "<div><dt>" + esc(t[1]) + "</dt><dd>" + esc(t[2]) + "</dd></div>"; }).join("") + "</dl>";
+      });
+      html += "</section>";
+    }
+  }
+  out.innerHTML = html || '<p class="empty">No dishes match. Clear the search or an allergen.</p>';
+  if (filtering) {
+    var names = sel.map(allergenName).join(", ").toLowerCase();
+    statusEl.innerHTML = "<strong>" + hidden + " hidden</strong> for " + esc(names) + ". " + shown + " dishes shown.";
+  } else if (q) {
+    statusEl.textContent = shown + " dishes match.";
+  } else {
+    statusEl.textContent = DISHES.length + " dishes. Tap a dish for ingredients, description and origin.";
+  }
+}
+
+document.getElementById("q").addEventListener("input", function (e) { state.q = e.target.value; render(); });
+clearBtn.addEventListener("click", function () {
+  state.sel = {};
+  ALLERGENS.forEach(function (al) { document.getElementById("chip-" + al[0]).setAttribute("aria-pressed", "false"); });
+  render();
+});
+buildChips(); buildTabs(); render();
+</script>
+</body>
+</html>

@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wilde Service Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a pocket service app. Bottom nav with three rooms: the Menu, the Allergy Desk, and Training; brass on bottle green. */
+:root {
+  --bg: #f4f2ed; --surface: #fdfcf9; --ink: #1b2420; --muted: #6b7570; --line: #e3dfd5;
+  --accent: #9c7a3c; --mast: #12271f; --mast-ink: #efe9dc;
+  --ok: #2f6b4a; --ok-bg: #e2efe7; --warn-bg: #f6ecd4; --warn-ink: #6b4d10; --danger: #8f2a22; --danger-bg: #f5e4e1;
+  --font-display: "Cormorant Garamond", Garamond, "Times New Roman", serif;
+  --font-body: "Manrope", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1411; --surface: #141e1a; --ink: #ebe6db; --muted: #9aa49e; --line: #26322d; --accent: #c9a464; --mast: #08100d;
+    --ok: #7fcf9f; --ok-bg: #16301f; --warn-bg: #352a12; --warn-ink: #ecd29a; --danger: #f0958b; --danger-bg: #3a1c19; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1411; --surface: #141e1a; --ink: #ebe6db; --muted: #9aa49e; --line: #26322d; --accent: #c9a464; --mast: #08100d;
+  --ok: #7fcf9f; --ok-bg: #16301f; --warn-bg: #352a12; --warn-ink: #ecd29a; --danger: #f0958b; --danger-bg: #3a1c19; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15.5px; line-height: 1.5; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.app { max-width: 720px; margin: 0 auto; padding: 0 16px 96px; }
+.mast { background: var(--mast); color: var(--mast-ink); margin: 0 -16px; padding: 26px 20px 20px; border-bottom: 1px solid var(--accent); }
+.eyebrow { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); }
+.mast h1 { font-family: var(--font-display); font-weight: 500; font-size: 46px; line-height: 1; margin: 6px 0 0; }
+.mast p.sub { margin: 6px 0 0; font-size: 14px; color: color-mix(in srgb, var(--mast-ink) 70%, transparent); }
+.lab { display: block; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-bottom: 3px; }
+h2.sec { font-family: var(--font-display); font-weight: 500; font-size: 32px; line-height: 1.1; margin: 28px 0 6px; display: flex; align-items: baseline; gap: 12px; }
+h2.sec span { font-family: var(--font-body); font-size: 12px; font-weight: 600; letter-spacing: .14em; color: var(--accent); }
+h2.sec::after { content: ""; flex: 1; height: 1px; background: var(--line); transform: translateY(-8px); }
+.muted { color: var(--muted); }
+.view[hidden] { display: none; }
+
+/* bottom nav */
+nav.bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--mast); border-top: 1px solid var(--accent); padding-bottom: env(safe-area-inset-bottom); }
+nav.bottom .in { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); }
+nav.bottom button { background: none; border: 0; color: color-mix(in srgb, var(--mast-ink) 65%, transparent); padding: 12px 4px 13px; font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; display: grid; justify-items: center; gap: 4px; }
+nav.bottom button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+nav.bottom button[aria-current="page"] { color: var(--accent); }
+
+/* menu view */
+.search input { width: 100%; font: inherit; color: var(--mast-ink); background: rgba(255,255,255,.06); border: 1px solid rgba(201,164,100,.45); border-radius: 2px; padding: 11px 14px; margin-top: 16px; }
+.search input::placeholder { color: color-mix(in srgb, var(--mast-ink) 55%, transparent); }
+.course-tabs { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); margin: 0 -16px; padding: 0 16px; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.course-tabs button { flex: none; background: none; border: 0; border-bottom: 2px solid transparent; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding: 14px 11px 11px; }
+.course-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.list { border-top: 1px solid var(--line); }
+details.dish { border-bottom: 1px solid var(--line); }
+details.dish[open] { background: var(--surface); }
+details.dish summary { list-style: none; padding: 15px 6px 14px; display: grid; gap: 7px; cursor: pointer; }
+details.dish summary::-webkit-details-marker { display: none; }
+.trow { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.dname { font-family: var(--font-display); font-weight: 600; font-size: 23px; line-height: 1.15; }
+.dname small { font-family: var(--font-body); font-size: 13px; font-weight: 400; }
+.caret { flex: none; width: 8px; height: 8px; border-right: 1.5px solid var(--accent); border-bottom: 1.5px solid var(--accent); transform: rotate(45deg); transition: transform .15s; }
+details[open] .caret { transform: rotate(-135deg); }
+.allg { display: flex; flex-wrap: wrap; gap: 4px 11px; font-size: 12px; font-weight: 500; letter-spacing: .03em; color: var(--muted); }
+.allg i { font-style: normal; font-weight: 700; color: var(--accent); margin-right: 3px; }
+.allg em { font-style: italic; }
+.dbody { padding: 0 6px 18px; }
+.dbody .row { margin-top: 11px; }
+.dbody .row p { margin: 0; max-width: 62ch; }
+.num { font-size: .85em; font-weight: 600; color: var(--muted); }
+.gtk div { margin-top: 4px; }
+.gtk b { font-weight: 700; }
+.callout { margin-top: 12px; padding: 10px 12px; font-size: 14.5px; border-left: 2px solid currentColor; }
+.callout .lab { color: inherit; }
+.c-check { background: var(--warn-bg); color: var(--warn-ink); }
+.c-staff { background: var(--danger-bg); color: var(--danger); }
+.c-ask { background: var(--bg); border-left-color: var(--accent); }
+.pitch { margin-top: 12px; font-family: var(--font-display); font-style: italic; font-size: 19px; line-height: 1.35; padding-left: 12px; border-left: 2px solid var(--accent); }
+
+/* allergy desk */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chip { display: inline-flex; gap: 6px; align-items: center; font-size: 13.5px; font-weight: 500; background: transparent; color: var(--mast-ink); border: 1px solid rgba(239,233,220,.25); border-radius: 2px; padding: 6px 10px; }
+.chip b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #12271f; }
+.chip[aria-pressed="true"] b { color: #12271f; }
+.verdict { margin-top: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tile { background: var(--surface); border: 1px solid var(--line); padding: 12px 12px 10px; }
+.tile strong { display: block; font-family: var(--font-display); font-size: 34px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile span { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.tile.ok strong, .tile.ok span { color: var(--ok); }
+.tile.ck strong, .tile.ck span { color: var(--warn-ink); }
+.tile.no strong, .tile.no span { color: var(--danger); }
+.desk-list { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.desk-row { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+.desk-row .n { font-weight: 600; }
+.desk-row .why { font-size: 12.5px; color: var(--muted); text-align: right; }
+.tag { flex: none; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 2px 7px; }
+.tag.ok { background: var(--ok-bg); color: var(--ok); }
+.tag.ck { background: var(--warn-bg); color: var(--warn-ink); }
+.tag.no { background: var(--danger-bg); color: var(--danger); }
+.desk-row.no .n { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--danger); }
+.toggle { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 14px; }
+
+/* training */
+.modes { display: grid; gap: 10px; margin-top: 18px; }
+.mode { text-align: left; background: var(--surface); border: 1px solid var(--line); padding: 16px; display: grid; gap: 3px; }
+.mode:hover { border-color: var(--accent); }
+.mode .t { font-family: var(--font-display); font-size: 24px; font-weight: 600; line-height: 1.1; }
+.mode .d { font-size: 14px; color: var(--muted); }
+.best { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.qhead { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.bar { height: 3px; background: var(--line); margin-top: 8px; }
+.bar div { height: 100%; background: var(--accent); transition: width .25s; }
+.qcard { background: var(--surface); border: 1px solid var(--line); padding: 20px 18px; margin-top: 14px; }
+.qprompt { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+.qbig { font-family: var(--font-display); font-size: 30px; line-height: 1.15; font-weight: 600; margin: 0; text-wrap: balance; }
+.qtext { margin: 0; font-size: 16px; }
+.opts { display: grid; gap: 8px; margin-top: 16px; }
+.opt { text-align: left; background: var(--bg); border: 1px solid var(--line); padding: 12px 14px; font-weight: 500; }
+.opt.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.opt.wrong { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+.yn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.yn .opt { text-align: center; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.qchips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 14px; }
+.qchip { text-align: left; background: var(--bg); border: 1px solid var(--line); padding: 8px 10px; font-size: 14px; display: flex; gap: 8px; }
+.qchip b { color: var(--accent); width: 18px; font-variant-numeric: tabular-nums; }
+.qchip[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--bg)); font-weight: 600; }
+.qchip.hit { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+.qchip.miss { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+.qchip.extra { border-style: dashed; border-color: var(--danger); color: var(--danger); }
+.primary { margin-top: 16px; width: 100%; background: var(--mast); color: var(--mast-ink); border: 1px solid var(--accent); padding: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: 13px; }
+.primary[disabled] { opacity: .45; cursor: default; }
+.feedback { margin-top: 14px; padding: 12px 14px; font-size: 14.5px; border-left: 2px solid currentColor; }
+.feedback.good { background: var(--ok-bg); color: var(--ok); }
+.feedback.bad { background: var(--danger-bg); color: var(--danger); }
+.score { text-align: center; padding: 26px 10px 8px; }
+.score strong { display: block; font-family: var(--font-display); font-size: 84px; line-height: 1; font-weight: 600; color: var(--accent); }
+.score p { margin: 6px 0 0; }
+.review { margin-top: 18px; border-top: 1px solid var(--line); }
+.review div { padding: 10px 2px; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+.ghost { background: none; border: 1px solid var(--line); padding: 11px; width: 100%; margin-top: 8px; font-weight: 600; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+
+.vtag { font-family: var(--font-body); font-size: 10.5px; font-weight: 700; letter-spacing: .1em; color: #2f6b4a; border: 1px solid currentColor; padding: 0 5px; vertical-align: 3px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .vtag { color: #7fcf9f; } }
+:root[data-theme="dark"] .vtag { color: #7fcf9f; }
+.price { font-family: var(--font-body); font-size: 13.5px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; margin-left: 4px; vertical-align: 2px; }
+.menuline { font-family: var(--font-display); font-style: italic; font-size: 18px; line-height: 1.35; }
+.flash { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; width: 100%; text-align: left; min-height: 260px; cursor: pointer; font: inherit; color: inherit; }
+.fhint { display: block; margin-top: 22px; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.fback { display: block; font-size: 15.5px; }
+.fsel { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); padding: 6px 8px; }
+.qcard .head-fix { }
+@media (prefers-reduced-motion: reduce) { .caret, .bar div { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- MENU -->
+  <section class="view" id="v-menu">
+    <div class="mast">
+      <p class="eyebrow">The Westbury · Service academy</p>
+      <h1>Wilde</h1>
+      <p class="sub">Lunch and dinner, with prices. Updated 9 November 2026.</p>
+      <div class="search"><input id="q" type="search" placeholder="Search a dish, ingredient or term" aria-label="Search" autocomplete="off"></div>
+    </div>
+    <div class="course-tabs" id="ctabs" role="tablist" aria-label="Courses"></div>
+    <div id="menu-out"></div>
+  </section>
+
+  <!-- ALLERGY DESK -->
+  <section class="view" id="v-desk" hidden>
+    <div class="mast">
+      <p class="eyebrow">Allergy desk</p>
+      <h1>What can they have?</h1>
+      <p class="sub">Tap everything the guest cannot eat. The menu sorts itself into safe, check and avoid.</p>
+      <div class="chips" id="desk-chips" role="group" aria-label="Guest allergies"></div>
+    </div>
+    <div class="verdict" id="desk-tiles"></div>
+    <div class="toggle" role="group" aria-label="Diet"><label><input type="checkbox" id="desk-v"> Vegetarian</label><label><input type="checkbox" id="desk-ve"> Vegan</label><label><input type="checkbox" id="desk-hide"> Hide dishes to avoid</label></div>
+    <div id="desk-out"></div>
+  </section>
+
+  <!-- TRAINING -->
+  <section class="view" id="v-train" hidden>
+    <div class="mast">
+      <p class="eyebrow">Training</p>
+      <h1>Know the menu</h1>
+      <p class="sub">Eleven ways to learn the menu, plus flashcards. Your best scores stay on this phone.</p>
+    </div>
+    <div id="train-out"></div>
+  </section>
+
+  <footer>Menu wording, prices and allergens follow the current Wilde menu; plate details follow the MEPs. Allergen 1 is gluten, with its source in brackets. “Check” means a gap between menu and MEP, a producer’s trace warning, or a vegan version to request. Always confirm with the kitchen for any allergic guest.</footer>
+</div>
+
+<nav class="bottom" aria-label="Sections"><div class="in">
+  <button id="n-menu" aria-current="page"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Menu</button>
+  <button id="n-desk"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Allergies</button>
+  <button id="n-train"><svg viewBox="0 0 24 24"><path d="M12 4l9 4-9 4-9-4z"/><path d="M7 10v5c2.5 2 7.5 2 10 0v-5"/></svg>Training</button>
+</div></nav>
+
+<script>
+var ALLERGENS = [
+  [1,"Gluten"],[2,"Crustaceans"],[3,"Egg"],[4,"Fish"],[5,"Peanut"],[6,"Soy"],[7,"Dairy"],
+  [8,"Nuts"],[9,"Celery"],[10,"Mustard"],[11,"Sesame"],[12,"Sulphites"],[13,"Lupin"],[14,"Molluscs"]
+];
+var SECTIONS = [
+  ["starters","Oysters & Starters"],["salads","Salads & Greens"],["seafood","Seafood"],["steaks","Steaks"],["classics","Wilde Classics"],["sides","Sides"],["desserts","Desserts"]
+];
+var NOTES = {
+  starters: "",
+  salads: "",
+  seafood: "",
+  steaks: "Dry-aged, grass-fed Irish beef.",
+  classics: "",
+  sides: "",
+  desserts: ""
+};
+/* n name · pr price · v V/VE · m menu wording · a allergens · src gluten/nut sources · i plate components (MEP) · d description · e extra rows · o origin · ask · x staff note · k confirm with kitchen · t traces */
+var DISHES = [
+/* OYSTERS & STARTERS */
+{s:"starters",n:"Carlingford Lough Rock Oysters",pr:"€30",a:[12,14],
+ m:"Six oysters, shallot relish.",
+ i:"6 oysters on crushed ice, lemon wrap, shallot mignonette, samphire, tabasco.",
+ d:"Six rock oysters on crushed ice with lemon, shallot mignonette, samphire and tabasco.",
+ e:[["With champagne","€59 with a glass of Charles Heidsieck Brut Réserve NV (adds sulphites, 12)."]],
+ o:"Carlingford Lough, Co. Louth, about 1.5 hours from Dublin. Each oyster filters over 55 litres of water a day and takes over three years to reach market size. Every tide brings fresh seawater and nutrients into the lough, and fresh water runs in from the mountains, which gives the oysters a rich, distinctive flavour."},
+{s:"starters",n:"Wilde Seafood Platter",pr:"€130",a:[1,2,3,4,6,7,9,10,11,12,14],src:{1:"wheat"},
+ m:"Cold: dill cured salmon, Carlingford Lough rock oyster, seared tuna sashimi. Hot: West Cork mussels, brown crab claws, prawns, crusty bread.",
+ i:"Cold: 4 oysters, 80g dill cured salmon, crushed ice, lemon wrap, samphire, yuzu ponzu, Marie Rose, shallot mignonette, tabasco, pickled ginger. Hot: 120g tuna, teriyaki sauce, 450g mussels, 250g tiger prawns, 250g crab claws, garlic butter, chicken stock, parsley, red chilli rings, ciabatta cut in 4.",
+ d:"A sharing platter in two parts: a cold side of oysters, dill cured salmon and seared tuna, and a hot side of mussels, crab claws and prawns in garlic butter, with crusty bread. Served as a starter or a main."},
+{s:"starters",n:"Beluga Caviar",pr:"€290",a:[1,3,4,7],src:{1:"wheat"},
+ m:"Beluga Huso-Huso, Iran, 30g. Blinis, sour cream and eggs.",
+ i:"30g caviar, grated egg white, grated egg yolk, chopped chives, sour cream, 10–16 blinis.",
+ d:"30g of Beluga caviar served the classic way, with grated egg, chives, sour cream and warm blinis.",
+ o:"Iranian Beluga from the Huso huso sturgeon of the Caspian Sea. Large silver-grey pearls with a smooth, buttery texture and subtle sea notes. The sturgeon takes many years to mature, which is why it is so rare."},
+{s:"starters",n:"Carrot, Ginger & Coconut Soup",pr:"€14",v:"V/VE",a:[1,7],src:{1:"oats, wheat"},
+ m:"Carrot, ginger and coconut soup, chive oil, toasted pumpkin seed.",
+ i:"200ml soup, herb oil, pumpkin seeds; brown bread and butter on the side.",
+ d:"A warming carrot soup with ginger and coconut, finished with chive oil and toasted pumpkin seeds. Served with brown bread and butter. The gluten and dairy come from the bread and butter."},
+{s:"starters",n:"Dill Cured Salmon",pr:"€24",a:[1,3,4,7,10,12],src:{1:"barley, oats, wheat"},
+ m:"Wrights of Marino dill cured salmon, pickled cucumber, sour cream and caviar, Guinness bread.",
+ i:"70g dill cured salmon in thin slices, lemon wrap, pickled cucumber, sour cream, caviar, mix cress, Guinness bread.",
+ d:"Thin slices of dill cured salmon with pickled cucumber, sour cream and caviar, served with Guinness bread.",
+ o:"Wrights of Marino, Howth, Co. Dublin, about 30 minutes from the city centre. Fresh Atlantic salmon is hand-salted and cured for 8 hours, then slow-smoked over oak chippings for another 8. A family-run business with generations of fish-curing tradition."},
+{s:"starters",n:"Kilkeel Scallops",pr:"€28",a:[2,4,6,7,10,11,14],
+ m:"Pan-seared Kilkeel scallops, cauliflower and curry cream, XO relish, crisp pancetta.",
+ i:"3 seared scallops, cauliflower purée, XO sauce, crispy cauliflower, pancetta crisp, toasted sesame seeds, chilli rings, coriander cress.",
+ d:"Three pan-seared scallops on a cauliflower and curry cream, with a savoury XO relish, crispy cauliflower and crisp pancetta. The XO contains shellfish and fish.",
+ o:"Kilkeel Harbour, Co. Down, Northern Ireland. Wild-caught in the Irish Sea and delivered directly from the local boats.",
+ k:"The MEP lists celery (9) in the XO sauce, but the menu does not. Confirm with the kitchen."},
+{s:"starters",n:"Buffalo Burrata",pr:"€24",v:"V",a:[1,7,8,12],src:{1:"wheat",8:"pine nut"},
+ m:"Buffalo milk burrata, warm heirloom tomato and pesto salad, roast pepper coulis, toasted pine nuts and garlic bread.",
+ i:"Burrata, harissa, heirloom tomato, mimosa dressing, pesto, pine nuts, pearl peppers, basil cress, garlic bread, sea salt, pepper, olive oil.",
+ d:"Creamy buffalo burrata with a warm heirloom tomato and pesto salad and a roast pepper coulis, finished with toasted pine nuts. The garlic bread is a baguette toasted with garlic butter and parmesan.",
+ o:"Macroom Buffalo, Macroom, Co. Cork, about 3 hours from Dublin. Made with milk from a 700-strong buffalo herd in Kilnamartyra."},
+{s:"starters",n:"Beef Carpaccio",pr:"€28",a:[1,7,10,12],src:{1:"wheat"},
+ m:"Dry-aged grass-fed Irish beef fillet carpaccio, rocket, parmesan and aged balsamic.",
+ i:"60–70g beef fillet slices, sea salt and pepper, fongo longo, rocket, mimosa dressing, micro parmesan, balsamic glaze.",
+ d:"Paper-thin slices of dry-aged beef fillet with peppery rocket, parmesan and aged balsamic, served with a crisp fongo longo breadstick.",
+ o:"John Stone Grass-Fed Beef, Ballymahon, Co. Longford, about 2 hours from Dublin. Prime loins of grass-fed Irish beef, dry-aged for at least 21 days for flavour and tenderness."},
+{s:"starters",n:"Heritage Beets",pr:"€20",v:"V",a:[1,7,10,12],src:{1:"barley, oats, wheat"},
+ m:"Heritage beets, whipped St. Tola goats curd, orange compote, seeded crackers.",
+ i:"Goat's curd, mixed beetroot, orange compote, agave syrup, frisée, mimosa dressing, seeded cracker, red amaranth (based on supply).",
+ d:"Heritage beetroot with whipped goat's curd and orange compote, a drizzle of agave and a seeded cracker for crunch.",
+ o:"St Tola Goat's Cheese, Ennistymon, Co. Clare, about 2 hours from Dublin. Handcrafted for over 30 years, from fresh and soft to Gouda-style hard cheeses."},
+{s:"starters",n:"Pots of Prawns",pr:"€26",a:[1,2,7,9,12],src:{1:"wheat"},
+ m:"Pots of prawns, garlic butter and white wine sauce, crusty bread.",
+ i:"8 tiger prawns, white wine, chicken sauce, garlic butter, parsley, red chilli rings, scallions, garlic bread, garlic aioli.",
+ d:"Eight tiger prawns in a garlic butter and white wine sauce with chilli and scallions, served with crusty garlic bread.",
+ k:"The MEP lists a garlic aioli (egg 3, mustard 10) that the menu does not. Confirm whether it is still served."},
+{s:"starters",n:"Wilde Dublin Bay Prawn Cocktail",pr:"€35",a:[1,2,3,4,9,10,12],src:{1:"barley"},
+ m:"Wilde Dublin Bay prawn cocktail.",
+ i:"Iceberg, radicchio, cucumber julienne, mimosa dressing, 8–9 Dublin Bay prawns, Marie Rose, cayenne pepper, lemon wedge.",
+ d:"Crisp iceberg, radicchio and cucumber topped with 8–9 Dublin Bay prawns in classic Marie Rose, with cayenne and a lemon wedge.",
+ o:"Dublin Bay prawns, also known as langoustine or scampi. These small, lobster-like prawns were first regularly landed in Dublin Bay and are prized for their sweet, delicate flavour."},
+
+/* SALADS & GREENS */
+{s:"salads",n:"Classic Caesar Salad",pr:"€17",a:[1,3,4,6,7,10,12],src:{1:"barley, wheat"},
+ m:"Classic Caesar salad, pancetta, rosemary croutons and parmesan.",
+ i:"Baby gem, chopped garlic, salt, pepper, grated parmesan, croutons, Caesar dressing, micro parmesan, pancetta lardons.",
+ d:"Crisp baby gem with pancetta, rosemary croutons and parmesan in a classic Caesar dressing. The dressing contains fish (anchovy)."},
+{s:"salads",n:"Superfood Salad",pr:"€20",v:"VE",a:[1,6,10,11],src:{1:"wheat"},
+ m:"Superfood salad of mixed grains, roasted onion squash, broccoli, kale, bean sprouts, sesame and chilli dressing, pomegranate seeds.",
+ i:"Lentils, quinoa, broccoli florets, kale, red chilli rings, sliced shallot, bean sprouts, onion squash, sesame dressing, toasted sesame seeds, pomegranate seeds, mix cress.",
+ d:"Lentils and quinoa with roasted onion squash, broccoli, kale and bean sprouts in a sesame and chilli dressing, with pomegranate on top. Vegan."},
+{s:"salads",n:"Endive Salad",pr:"€20",v:"V/VE",a:[7,8,10,12],src:{8:"walnut"},
+ m:"Endive salad, Cashel Blue cheese, pear, walnut, honey and wholegrain mustard dressing.",
+ i:"Blue cheese dressing, red endive, endive, frisée, pear, walnut, honey and mustard dressing, Cashel Blue, red amaranth.",
+ d:"Red and white endive with frisée, pear and walnuts in a honey and wholegrain mustard dressing, topped with Cashel Blue. A vegan version is available."},
+{s:"salads",n:"Salad add-ons",a:[2,4,7,10],
+ m:"Add grilled chicken, tiger prawns, avocado, Toons Bridge halloumi or seared tuna.",
+ e:[["Grilled chicken","€8 · Dairy, mustard (7, 10)"],["Tiger prawns","€14 · Crustaceans, fish, dairy, mustard (2, 4, 7, 10)"],["Avocado","€7 · none listed"],["Toons Bridge halloumi","€7 · Dairy (7)"],["Seared tuna","€16 · Fish, mustard (4, 10)"]],
+ d:"Add to any salad. Allergens depend on the add-on."},
+
+/* SEAFOOD */
+{s:"seafood",n:"Market Catch",pr:"POA",a:[4,7,12],
+ m:"Market catch, potato mousseline, tenderstem broccoli, sauce vierge and lemon butter.",
+ i:"180g fish, mash potato, tenderstem broccoli, sauce vierge, lemon butter.",
+ d:"A 180g fillet of the day's fish with silky potato mousseline, tenderstem broccoli and a fresh sauce vierge, finished with lemon butter.",
+ e:[["Fish and price","Halibut €46, John Dory €50, Cod €35, Hake €34, Seabass €33. Add prawn €6 (crustaceans, 2)."]],
+ o:"Cod comes from Kilmore Quay, Co. Wexford, a fishing village near the Saltee Islands, caught by local fishermen using sustainable methods. Halibut comes from Norway.",
+ x:"When halibut is available it is served without the prawn."},
+{s:"seafood",n:"Dover Sole",pr:"€62",a:[4,7],
+ m:"Dover sole, grilled or meunière.",
+ i:"Sole, fried capers, burnt butter, parsley, lemon wrap, ratte potatoes.",
+ d:"A classic Dover sole with crispy capers, burnt butter, parsley and ratte potatoes. Delicate and buttery.",
+ ask:"Would you like your sole grilled or à la meunière? On the bone or off the bone?",
+ k:"À la meunière means the fish is dusted in flour, which adds gluten (1). The menu lists only fish and dairy. Confirm with the kitchen."},
+{s:"seafood",n:"Miso Glazed Organic Salmon",pr:"€38",a:[1,4,6,9,11],src:{1:"wheat"},
+ m:"Miso glazed organic salmon fillet, sweet potato, teriyaki pak choi, shimeji mushrooms, sesame, chilli and scallion dashi.",
+ i:"180g salmon, miso glaze, sweet potato, ½ pak choi, teriyaki sauce, shimeji mushrooms, sesame seed, scallions and chilli rings, dashi.",
+ d:"Miso-glazed salmon on sweet potato with teriyaki pak choi and shimeji mushrooms, in a light chilli and scallion dashi.",
+ o:"Clare Island, Co. Mayo, about 4 hours from Dublin. Sustainably farmed organic salmon from Atlantic waters, raised without antibiotics or artificial additives."},
+{s:"seafood",n:"Seafood Risotto",pr:"€36",a:[2,4,7,10,12,14],
+ m:"Seafood risotto, salmon, prawn, mussels, tomato jam and Café de Paris butter.",
+ i:"Risotto base, tomato jam, 3 prawns, salmon, halibut, 5 mussels, white wine, Café de Paris butter, lemon juice.",
+ d:"A creamy risotto with sweet tomato jam, topped with prawns, salmon, halibut and mussels. Cooked with wine and finished with Café de Paris butter and lemon."},
+
+/* STEAKS */
+{s:"steaks",n:"Sirloin 250g",pr:"€48",a:[7,10,12],
+ m:"Served with Pont Neuf chips and your choice of sauce.",
+ i:"Steak, melted onions, cherry tomato on the vine, Pont Neuf chips, watercress, mimosa dressing, sauce.",
+ d:"From the rear back. Firm texture, robust flavour, medium fat. For guests who want a balance of flavour and tenderness."},
+{s:"steaks",n:"Rib Eye 250g",pr:"€57",a:[7,10,12],
+ m:"Served with Pont Neuf chips and your choice of sauce.",
+ i:"Steak, melted onions, cherry tomato on the vine, Pont Neuf chips, watercress, mimosa dressing, sauce.",
+ d:"From the rib, well-marbled. Juicy and tender with full beef flavour. For guests who want rich and indulgent."},
+{s:"steaks",n:"Fillet 200g",pr:"€58",a:[7,10,12],
+ m:"Served with Pont Neuf chips and your choice of sauce.",
+ i:"Steak, melted onions, cherry tomato on the vine, Pont Neuf chips, watercress, mimosa dressing, sauce.",
+ d:"From the tenderloin, very lean. Extremely tender with a mild flavour. For guests who want a melt-in-the-mouth steak."},
+{s:"steaks",n:"Steak sauces and chips",a:[1,3,4,7,9,10,12],src:{1:"barley"},
+ m:"Pont Neuf chips and a choice of béarnaise, peppercorn, Wilde smoked or Café de Paris.",
+ e:[["Pont Neuf chips","Egg, celery, mustard (3, 9, 10)"],["Béarnaise","Egg, dairy, mustard, sulphites (3, 7, 10, 12)"],["Peppercorn","Dairy, celery, sulphites (7, 9, 12)"],["Wilde smoked","Gluten from barley, fish, celery (1, 4, 9)"],["Café de Paris","Fish, dairy, mustard (4, 7, 10)"]],
+ d:"Every steak comes with chips and one sauce. Check the sauce's allergens as well as the steak's.",
+ x:"Wilde smoked sauce contains barley (gluten). Not for coeliac guests."},
+{s:"steaks",n:"Surf & Turf",a:[2,4,7,10],
+ m:"Add to your choice of steak.",
+ e:[["Tiger prawns","€14 · Crustaceans, fish, dairy, mustard (2, 4, 7, 10)"],["Lobster tail, half or full","€24 / €48 · Crustaceans, fish, dairy, mustard (2, 4, 7, 10)"],["Sautéed wild mushrooms","€7 · Dairy (7)"]],
+ i:"Prawns or lobster with Café de Paris butter and a lemon wrap. Mushrooms with garlic butter and parsley.",
+ d:"Add-ons for any steak."},
+{s:"steaks",n:"Chateaubriand for Two",pr:"€125",a:[3,7,9,10,12],
+ m:"Centre cut beef fillet 500g. Wild mushrooms, confit tomato, Pont Neuf chips and selection of sauce.",
+ i:"500g Chateaubriand, melted onions, mixed mushrooms, cherry tomato on the vine, Pont Neuf chips x2, watercress, mimosa dressing, béarnaise, peppercorn sauce.",
+ d:"500g of the most tender centre cut of the fillet, carved for two, with wild mushrooms, confit tomato, chips and a selection of sauces.",
+ o:"John Stone Grass-Fed Beef, Ballymahon, Co. Longford, about 2 hours from Dublin. Natural grass-fed Irish beef, dry-aged for at least 21 days.",
+ x:"If the guest chooses Wilde smoked sauce, it contains barley (gluten)."},
+
+/* WILDE CLASSICS */
+{s:"classics",n:"Herb Marinated Half Chicken",pr:"€34",a:[3,7,9,10,12],
+ m:"Herb marinated chargrilled half chicken, crisp parmesan polenta, beluga lentils and vegetable caponata, garlic aioli and balsamic jus.",
+ i:"Grilled spatchcock chicken, garlic aioli, polenta, lentils, ratatouille, pearl peppers, salsa verde, jus, balsamic glaze, pea shoots.",
+ d:"Half a chargrilled, herb-marinated chicken with crisp parmesan polenta, beluga lentils and a sweet-sour vegetable caponata, finished with garlic aioli and balsamic jus."},
+{s:"classics",n:"Dry-aged Beef Burger",pr:"€32",a:[1,3,4,7,9,10,12],src:{1:"barley, wheat"},
+ m:"Dry-aged beef burger, Dubliner cheddar, dry cured bacon and caramelised onions.",
+ i:"Brioche bun, mustard mayo, lettuce, tomato, pickle, burger, steak sauce, caramelised onions, Dubliner Cheddar, crispy bacon.",
+ d:"A dry-aged beef burger in a brioche bun with Dubliner cheddar, dry cured bacon and caramelised onions.",
+ o:"John Stone Grass-Fed Beef, Ballymahon, Co. Longford, dry-matured for a minimum of 21 days.",
+ x:"The burger patty itself contains gluten."},
+{s:"classics",n:"Skeaghanore Duck Breast",pr:"€46",a:[7,8,9,10,12],src:{8:"almond, cashew, hazelnut, pistachio"},
+ m:"Skeaghanore duck breast, onion squash, braised cabbage, Amarena cherry gastrique, toasted nuts.",
+ i:"Duck breast (sous vide from chilled at 62°C for 50 min), onion squash, squash purée, braised cabbage, cherries, jus, crispy kale, nut crumb.",
+ d:"Tender duck breast with a delicate pink centre, on onion squash and braised cabbage, with a sweet-sharp Amarena cherry gastrique and a crunchy toasted nut crumb.",
+ o:"Skeaghanore Duck, West Cork, about 3 hours from Dublin. Producing premium duck since 1996, with free-roaming ducks that graze in the fields."},
+{s:"classics",n:"Wicklow Lamb Rack",pr:"€56",a:[1,7,9,10,12],src:{1:"wheat"},
+ m:"Wicklow lamb rack, herb crust, fondant potato, cream of root vegetables, fine beans and blackberry jus.",
+ i:"Lamb rack, American mustard, herb crust, fondant potatoes, vegetable purée, 3D carrots, 3D celeriac, green beans, butter, blackberry, sour cream, jus, pea shoots.",
+ d:"A lamb rack with a herb crust and a hint of mustard, with a buttery fondant potato, a cream of root vegetables and fine beans, finished with a blackberry jus."},
+{s:"classics",n:"Masala",pr:"€33",v:"VE",a:[8,10],src:{8:"almond"},
+ m:"Butter chicken masala or spinach, chickpeas and squash masala (vegan). Basmati rice and poppadom.",
+ i:"Curry sauce, almond flakes, rose petals, coriander cress, poppadom, basmati rice, mango pickle. Chicken: 5 pieces chicken breast tikka. Vegan: spinach, chickpeas, squash.",
+ d:"A warm, creamy masala with a choice of butter chicken or a vegan spinach, chickpea and squash version. Topped with almond flakes, rose petals and coriander, served with basmati rice, poppadom and mango pickle.",
+ k:"Butter chicken is usually made with butter or cream, but the menu lists no dairy (7). Confirm with the kitchen."},
+{s:"classics",n:"Gluten-free Penne Rigate",pr:"€28",v:"VE",a:[8],src:{8:"pine nut"},
+ m:"Gluten-free penne rigate, sun blushed cherry tomatoes, fine beans, rocket and pesto.",
+ i:"Gluten-free penne, sun-blushed tomatoes, cherry tomatoes, green beans, rocket, pesto, vegan parmesan, pine nuts.",
+ d:"Vegan and gluten-free: penne with pesto, fine beans, peppery rocket and sweet tomatoes, with pine nuts and vegan parmesan."},
+{s:"classics",n:"Wild Mushroom Risotto",pr:"€34",v:"V",a:[7,12],
+ m:"Wild mushroom risotto, truffle salt and pecorino.",
+ i:"Risotto base, mushroom purée, cream, mixed mushrooms, garlic butter, parsley, truffle salt, truffle oil, grated pecorino.",
+ d:"A creamy, earthy risotto with mushroom purée and sautéed wild mushrooms, finished with truffle and pecorino. Cooked with wine."},
+
+/* SIDES */
+{s:"sides",n:"Potatoes",pr:"€8",v:"V/VE",a:[3,7,9,10],
+ m:"Fries, heritage, hand-cut chips or mashed.",
+ e:[["Fries","Egg, celery, mustard (3, 9, 10)"],["Heritage potatoes","Boiled with butter and parsley · Dairy (7)"],["Hand-cut chips","Egg, celery, mustard (3, 9, 10)"],["Mashed","Dairy (7)"]],
+ d:"Allergens depend on the potato chosen."},
+{s:"sides",n:"Spinach",pr:"€8",v:"V/VE",a:[7],
+ m:"Spinach: steamed, buttered or olive oil.",
+ i:"Large leaf spinach, stalks removed.",
+ d:"Dairy only if buttered. Steamed or with olive oil, it is vegan."},
+{s:"sides",n:"Glazed Carrots",pr:"€7",v:"V",a:[7,8],src:{8:"almond"},
+ m:"Glazed carrots, sage butter, toasted almonds.",
+ i:"3D carrot, sage, butter, toasted almonds."},
+{s:"sides",n:"Green Beans",pr:"€8",a:[7],
+ m:"Green beans, shallots and bacon lardons.",
+ i:"Green beans, confit shallots, bacon."},
+{s:"sides",n:"Broccoli",pr:"€10",v:"VE",a:[12],
+ m:"Steamed tenderstem broccoli, chilli and lemon.",
+ i:"Broccoli, mimosa dressing, preserved lemon, red chilli rings."},
+{s:"sides",n:"Gem Heart Salad",pr:"€11",v:"VE",a:[12],
+ m:"Gem heart salad with Gordal olives, cherry tomatoes and mimosa.",
+ i:"Baby gem, heirloom cherry tomatoes, rocket, Gordal olives, mimosa dressing, cress."},
+{s:"sides",n:"Crispy Cauliflower",pr:"€14",v:"VE",a:[10],
+ m:"Crispy cauliflower, curry aioli, mango, mint and coriander.",
+ i:"Salt and pepper cauliflower, curry aioli, pomegranate pearls, coriander cress, mint and coriander aioli, mango chutney."},
+
+/* DESSERTS */
+{s:"desserts",n:"Irish Cheese Selection",v:"V",a:[1,7,8,12],src:{1:"oats, wheat",8:"walnut"},
+ m:"Wilde's local Irish seasonal cheese selection. Fruit chutney, oat biscuits and black grapes.",
+ i:"Coolattin Mature Cheddar, Boyne Valley Blue, Cavanbert, 40g of each; fruit chutney, oat crackers, black grapes, apricots, toasted walnuts.",
+ d:"Three Irish farmhouse cheeses from Sheridans Cheesemongers, mature, blue and soft, with fruit chutney, oat biscuits, grapes and walnuts. A savoury finish for guests who skip sweet.",
+ e:[["Coolattin Mature Cheddar","Coolattin Farm, Co. Wicklow. A traditional Irish farmhouse cheddar from pasture-fed cows."],["Boyne Valley Blue","A blue goat's milk cheese made by Michael and Jenny Finegan on their family farm in the Boyne Valley, Co. Meath. Robust and full-flavoured, with a firm, chalky texture."],["Cavanbert","A camembert-style cheese made by Corleggy Cheeses in Belturbet, Co. Cavan, from raw cow's milk. Rich and creamy with a lactic tang and a soft rind."]],
+ x:"The cheeses are seasonal, so check today's three with the kitchen."},
+{s:"desserts",n:"Classic Crème Brûlée",v:"V",a:[1,3,7,8],src:{1:"wheat",8:"almond"},
+ m:"Classic crème brûlée and Irish shortbread.",
+ i:"Crème brûlée, shortbread, flowers.",
+ d:"Smooth vanilla custard under a crisp caramelised top, with buttery Irish shortbread."},
+{s:"desserts",n:"Chocolate Fondant",v:"V",a:[1,3,6,7],src:{1:"wheat"},
+ m:"Cru Virunga chocolate fondant, honeycomb and salt caramel ice cream.",
+ i:"Fondant, chocolate disc, salted caramel, caramel crumble, salted caramel ice cream.",
+ d:"A warm chocolate fondant with a molten centre, honeycomb crunch and salted caramel ice cream. The richest dessert on the menu."},
+{s:"desserts",n:"Apple & Blackberry Crumble Pie",v:"V",a:[1,3,6,7,8],src:{1:"wheat",8:"almond"},
+ m:"Apple and blackberry crumble pie, vanilla bean ice cream.",
+ i:"Tart, blackberry gel, apple compote, crumble, anglaise, vanilla ice cream.",
+ d:"A buttery pie with apple compote, sharp blackberry and a crunchy crumble, with anglaise and vanilla bean ice cream."},
+{s:"desserts",n:"Cranberry Pavlova",a:[1,3,6,7,12],src:{1:"wheat"},
+ m:"Cranberry pavlova.",
+ i:"Meringue, cranberry compote, redcurrant, white chocolate namelaka, tuile, lemon balm.",
+ d:"Crisp meringue with tart cranberry compote and redcurrants, softened by white chocolate namelaka, with a crisp tuile and lemon balm."},
+{s:"desserts",n:"Guinness & Dark Chocolate Cake",v:"V",a:[1,3,6,7,12],src:{1:"barley, wheat"},
+ m:"Guinness and dark chocolate cake, raspberry sauce.",
+ i:"Guinness sponge, chocolate ganache, raspberry gel, salted caramel crumble, chocolate tuile.",
+ d:"A malty Guinness sponge with dark chocolate ganache, cut by a sharp raspberry sauce. Salted caramel crumble and a chocolate tuile add crunch. Guinness is brewed with barley."},
+{s:"desserts",n:"Golden Pineapple",v:"VE",a:[1,12],src:{1:"wheat"},t:[1,6,7,8],
+ m:"Golden pineapple, citrus fruits, lime sorbet.",
+ i:"Pineapple, lime syrup, kiwi, dragon fruit, pomelo, pineapple gel, flower, mint leaf, lime sorbet.",
+ d:"A fresh tropical fruit plate of pineapple, kiwi, dragon fruit and pomelo with lime syrup and mint, served with lime sorbet. The lightest dessert on the menu."},
+{s:"desserts",n:"Scúp Gelato & Sorbet",v:"V/VE",a:[1,3,7,8,12],src:{1:"wheat"},t:[1,6,7,8],
+ m:"Scúp natural Irish gelato (3, 7, 8, varies by flavour) and sorbet selection (1, 12).",
+ i:"3 scoops, raspberry tuile.",
+ d:"Handmade Irish gelato from Wexford, using Irish dairy and natural ingredients. Gelato is vegetarian, sorbet is vegan.",
+ e:[["Gelato flavours","Vanilla, chocolate, pistachio, hazelnut, salted caramel, strawberry, coconut."],["Sorbet flavours","Lemon, coconut, lemon and basil, blood orange, mango, strawberry, raspberry, champagne."],["Allergens by type","Gelato: egg, dairy, nuts (3, 7, 8), varies by flavour. Sorbet: gluten from wheat, sulphites (1, 12)."]],
+ k:"The raspberry tuile has no allergens listed. Check with the kitchen."}
+];
+
+var GLOSSARY = [
+/* group, term, definition, match keywords (lowercase) */
+["Sauces and flavours","Miso glaze","A glaze made from miso, a fermented soybean paste from Japan. Salty, slightly sweet and deeply savoury (umami). Miso usually contains soy.",["miso"]],
+["Sauces and flavours","Teriyaki","A Japanese sweet and savoury glaze of soy sauce, mirin (sweet rice wine) and sugar. Glossy and sticky.",["teriyaki"]],
+["Sauces and flavours","Dashi","A Japanese stock, traditionally made from kombu seaweed and dried bonito (fish) flakes. Light but full of savoury umami flavour. Contains fish.",["dashi"]],
+["Sauces and flavours","XO sauce","A Hong Kong sauce of dried seafood such as scallop and shrimp, with chilli and garlic. Savoury and gently spicy. Contains shellfish and fish.",["xo sauce"]],
+["Sauces and flavours","Yuzu ponzu","A citrus and soy dipping sauce made with yuzu, a fragrant Japanese citrus that tastes like a cross of lemon, lime and grapefruit.",["ponzu"]],
+["Sauces and flavours","Shallot mignonette","The classic oyster dressing: finely chopped shallot in red wine vinegar.",["mignonette"]],
+["Sauces and flavours","Marie Rose","The classic prawn cocktail sauce: mayonnaise with tomato ketchup and a dash of spice.",["marie rose"]],
+["Sauces and flavours","Café de Paris butter (CDP)","A savoury butter flavoured with herbs, spices, mustard and anchovy. Contains fish, milk and mustard.",["cdp","café de paris"]],
+["Sauces and flavours","Sauce vierge","A fresh French sauce of olive oil, diced tomato, lemon and herbs, served just warm.",["vierge"]],
+["Sauces and flavours","Béarnaise","A rich French sauce of egg yolk and butter, flavoured with tarragon and a shallot and vinegar reduction. The classic steak sauce.",["béarnaise"]],
+["Sauces and flavours","Jus","A concentrated sauce made from the meat's roasting juices and stock. Lighter than gravy.",["jus"]],
+["Sauces and flavours","Harissa","A North African paste of chilli, roasted peppers and spices. Warm, smoky, gentle heat.",["harissa"]],
+["Sauces and flavours","Salsa verde","A green herb sauce of parsley, capers and olive oil. Fresh and sharp.",["salsa verde"]],
+["Sauces and flavours","Pesto","A sauce of basil, pine nuts, olive oil and cheese.",["pesto"]],
+["Sauces and flavours","Truffle","An aromatic underground fungus with an earthy, musky flavour. Here used as truffle oil and truffle salt.",["truffle"]],
+["Ingredients","Samphire","A salty, crunchy sea vegetable that grows on the coast. Pairs naturally with seafood.",["samphire"]],
+["Ingredients","Blinis","Small, thick, soft pancakes served warm with caviar.",["blinis"]],
+["Ingredients","Burrata","An Italian-style fresh cheese: a mozzarella shell filled with cream and soft curd. Very creamy inside.",["burrata"]],
+["Ingredients","Fongo longo","A long, thin, crispy breadstick served with the carpaccio.",["fongo longo"]],
+["Ingredients","Pancetta","Italian cured pork belly, similar to unsmoked bacon.",["pancetta"]],
+["Ingredients","Frisée","Curly endive: a frilly salad leaf with a slightly bitter taste.",["frisée"]],
+["Ingredients","Radicchio","A red Italian chicory with a pleasantly bitter crunch.",["radicchio"]],
+["Ingredients","Endive","Crisp, pale chicory leaves with a light bitterness. Red endive is the same plant in red.",["endive"]],
+["Ingredients","Cashel Blue","An Irish blue cheese from Co. Tipperary. Creamy and milder than most blues.",["cashel blue"]],
+["Ingredients","Gordal olives","Large, meaty green olives from Spain. The name means \"the fat one\".",["gordal"]],
+["Ingredients","Pak choi","A Chinese cabbage with crunchy white stems and tender green leaves.",["pak choi"]],
+["Ingredients","Shimeji mushrooms","Small Japanese mushrooms that grow in clusters. Firm bite, mild nutty flavour.",["shimeji"]],
+["Ingredients","Ratte potatoes","Small French waxy potatoes with a buttery, slightly nutty taste.",["ratte"]],
+["Ingredients","Polenta","Italian cornmeal, cooked here until soft and creamy.",["polenta"]],
+["Ingredients","Pecorino","A hard Italian cheese made from sheep's milk. Salty and sharp.",["pecorino"]],
+["Ingredients","Poppadom","A thin, crisp Indian wafer, usually made from lentil flour.",["poppadom"]],
+["Ingredients","Tikka","Pieces of chicken marinated in spices, traditionally with yoghurt, then grilled.",["tikka"]],
+["Ingredients","Ratatouille","A Provençal dish of slow-cooked courgette, aubergine, peppers and tomato.",["ratatouille"]],
+["Cuts and cooking","Carpaccio","Raw beef sliced paper-thin, served cold.",["carpaccio"]],
+["Cuts and cooking","Chateaubriand","A thick cut from the centre of the beef fillet, the most tender part, for two people.",["chateaubriand"]],
+["Cuts and cooking","Spatchcock","A chicken with the backbone removed and opened out flat, so it grills evenly and stays juicy.",["spatchcock"]],
+["Cuts and cooking","Sous vide","French for \"under vacuum\": food sealed in a bag and cooked in a water bath at an exact temperature. Very even and tender.",["sous vide"]],
+["Cuts and cooking","À la meunière","Fish lightly dusted in flour and pan-fried in butter, finished with lemon and parsley. The flour adds wheat.",["meunière"]],
+["Cuts and cooking","Fondant potatoes","Thick rounds of potato browned, then slow-cooked in butter and stock until soft inside.",["fondant potatoes"]],
+["Cuts and cooking","Dry-aged beef","Beef hung in a cold room for weeks. It loses moisture, so the flavour concentrates and the meat becomes more tender.",["dry-aged","dry-matured"]],
+["Desserts","Namelaka","A light, whipped white chocolate cream. The name is Japanese for \"creamy\".",["namelaka"]],
+["Desserts","Tuile","A thin, crisp biscuit, named after the curved French roof tile.",["tuile"]],
+["Desserts","Anglaise","A pouring vanilla custard (crème anglaise).",["anglaise"]],
+["Desserts","Gel","Fruit purée set into a smooth, spoonable jelly.",["gel"]],
+["Desserts","Compote","Fruit cooked slowly with a little sugar until soft.",["compote"]],
+["Desserts","Ganache","Chocolate melted with cream into a smooth, rich filling or topping.",["ganache"]],
+["Desserts","Pavlova","A meringue with a crisp shell and a soft, marshmallowy centre.",["pavlova"]],
+["Desserts","Gelato vs sorbet","Gelato is Italian-style ice cream, denser and silkier than regular ice cream, made with milk. Sorbet is made from fruit and sugar, with no dairy in the recipe. Scúp says both may contain traces of gluten, soy, nuts and dairy.",["sorbet","gelato","ice cream"]],
+["Producers","Sheridans","Sheridans Cheesemongers, the Irish cheese shop that selects and supplies our cheese board. They work with Irish farmhouse cheesemakers and look after the cheeses until they are ready to serve.",["sheridans"]]
+];
+GLOSSARY = GLOSSARY.concat([
+["Allergens","Gluten (1)","Allergen 1 covers all cereals with gluten: wheat, barley, rye and oats. The menu says which one, e.g. 1 (barley). A coeliac guest must avoid all of them.",["gluten"]],
+["Sauces and flavours","Coulis","A smooth, pourable purée of fruit or vegetables, here roast pepper.",["coulis"]],
+["Sauces and flavours","Gastrique","A sweet-sour sauce of caramelised sugar and vinegar, here with Amarena cherries.",["gastrique"]],
+["Ingredients","Amarena cherries","Small, dark Italian sour cherries preserved in syrup.",["amarena"]],
+["Ingredients","Caponata","A Sicilian sweet-sour vegetable stew of aubergine, peppers, tomato, capers and vinegar.",["caponata"]],
+["Ingredients","Rock oysters","The most common farmed oyster in Ireland: deep cup, firm meat, clean briny taste.",["rock oyster"]],
+["Ingredients","Sashimi","Raw fish sliced thin, Japanese style. Our tuna is seared on the outside and raw inside.",["sashimi"]],
+["Ingredients","Honeycomb","Crunchy, airy toffee made by adding bicarbonate of soda to hot caramel.",["honeycomb"]],
+["Cuts and cooking","Potato mousseline","Very smooth, light mashed potato enriched with butter and cream.",["mousseline"]],
+["Cuts and cooking","Pont Neuf chips","Thick, neatly cut chips, named after the oldest bridge in Paris.",["pont neuf"]]
+]);
+GLOSSARY.forEach(function (t) { if (t[1] === "Gelato vs sorbet") t[2] = "Gelato is Italian-style ice cream, denser and silkier than regular ice cream, made with milk. Sorbet is made from fruit and sugar with no dairy in the recipe, so it is vegan. Scúp warns both may contain traces of gluten, soy, nuts and dairy."; });
+
+
+
+var PITCH = {
+  "Carlingford Lough Rock Oysters": "Carlingford oysters, three years in the lough. Briny, clean and best with a glass of Champagne.",
+  "Beluga Caviar": "Iranian Beluga, served the classic way with blinis, egg and sour cream.",
+  "Dill Cured Salmon": "Wrights of Marino salmon from Howth, cured and oak-smoked just up the road.",
+  "Kilkeel Scallops": "Wild Irish Sea scallops from Kilkeel, with a gently spicy XO sauce.",
+  "Buffalo Burrata": "Irish buffalo burrata from Macroom, Co. Cork, with a warm tomato and pesto salad.",
+  "Beef Carpaccio": "John Stone beef, dry-aged 21 days, sliced paper-thin.",
+  "Wilde Dublin Bay Prawn Cocktail": "The classic, made with Dublin Bay prawns.",
+  "Market Catch": "Today's fish, simply done: potato mousseline, broccoli and lemon butter.",
+  "Dover Sole": "The king of flat fish, grilled or meunière, filleted at your request.",
+  "Miso Glazed Organic Salmon": "Clare Island organic salmon with a miso glaze and Japanese flavours.",
+  "Rib Eye 250g": "Well-marbled, juicy, full of flavour: grass-fed John Stone beef, dry-aged at least 21 days.",
+  "Chateaubriand for Two": "Half a kilo of the most tender cut, carved for two, with béarnaise and pepper sauce.",
+  "Skeaghanore Duck Breast": "Skeaghanore duck from West Cork, cooked sous vide so it stays pink and tender.",
+  "Wicklow Lamb Rack": "Wicklow lamb with a herb crust and a rich jus.",
+  "Irish Cheese Selection": "Three seasonal Irish farmhouse cheeses chosen by Sheridans.",
+  "Chocolate Fondant": "Warm, molten centre with honeycomb and salted caramel ice cream.",
+  "Guinness & Dark Chocolate Cake": "Ireland on a plate: Guinness sponge with chocolate and raspberry.",
+  "Golden Pineapple": "The light finish: tropical fruit and lime sorbet."
+};
+var SKIP_QUIZ = { "Salad add-ons": 1, "Surf & Turf": 1, "Steak sauces and chips": 1, "Potatoes": 1 };
+
+function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function alLab(d, n) { var s = d.src && d.src[n]; return aName(n) + (s ? " (" + s + ")" : ""); }
+function head(d) { return (d.v ? ' <span class="vtag">' + d.v + "</span>" : "") + (d.pr ? ' <span class="price">' + d.pr + "</span>" : ""); }
+function aName(n) { for (var i = 0; i < ALLERGENS.length; i++) if (ALLERGENS[i][0] === n) return ALLERGENS[i][1]; return ""; }
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+function kwRe(k) { return new RegExp("(^|[^a-zà-ÿ])" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^a-zà-ÿ])", "i"); }
+function termsFor(d) {
+  var text = (d.n + " " + (d.m || "") + " " + (d.i || "") + " " + (d.d || "") + " " + (d.ask || "") + " " + (d.e ? d.e.map(function (e) { return e.join(" "); }).join(" ") : "")).toLowerCase();
+  return GLOSSARY.filter(function (t) { return t[3].some(function (k) { return kwRe(k).test(text); }); });
+}
+function traces(d) { return d.t ? d.t.filter(function (n) { return d.a.indexOf(n) === -1; }) : []; }
+
+/* ---------- nav ---------- */
+var views = ["menu", "desk", "train"];
+function go(v) {
+  views.forEach(function (x) {
+    document.getElementById("v-" + x).hidden = x !== v;
+    document.getElementById("n-" + x)[x === v ? "setAttribute" : "removeAttribute"]("aria-current", "page");
+  });
+  try { if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v); } catch (e) {}
+  window.scrollTo(0, 0);
+}
+views.forEach(function (v) { document.getElementById("n-" + v).addEventListener("click", function () { go(v); }); });
+
+/* ---------- menu ---------- */
+var mstate = { q: "", c: "all" };
+var COURSES = [["all", "All"]].concat(SECTIONS, [["glossary", "Glossary"]]);
+(function () {
+  var box = document.getElementById("ctabs");
+  COURSES.forEach(function (c) {
+    var b = document.createElement("button");
+    b.setAttribute("role", "tab"); b.id = "ct-" + c[0]; b.textContent = c[1];
+    b.setAttribute("aria-selected", c[0] === mstate.c ? "true" : "false");
+    b.addEventListener("click", function () {
+      mstate.c = c[0];
+      Array.prototype.forEach.call(box.children, function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+      renderMenu();
+    });
+    box.appendChild(b);
+  });
+})();
+function allgLine(d) {
+  var h = d.a.length ? d.a.map(function (n) { return "<span><i>" + n + "</i>" + alLab(d, n) + "</span>"; }).join("") : "<span><em>None listed</em></span>";
+  var tr = traces(d);
+  if (tr.length) h += "<span><em>Traces: " + tr.map(aName).join(", ") + "</em></span>";
+  return '<div class="allg">' + h + "</div>";
+}
+function dishCard(d) {
+  var h = '<details class="dish"><summary><div class="trow"><span class="dname">' + esc(d.n) + head(d) + '</span><span class="caret" aria-hidden="true"></span></div>' + allgLine(d) + '</summary><div class="dbody">';
+  if (PITCH[d.n]) h += '<div class="pitch">“' + esc(PITCH[d.n]) + '”</div>';
+  if (d.m) h += '<div class="row"><span class="lab">On the menu</span><p class="menuline">' + esc(d.m) + "</p></div>";
+  if (d.i) h += '<div class="row"><span class="lab">On the plate</span><p>' + esc(d.i).replace(/\(([\d, ]+)\)/g, '<span class="num">($1)</span>') + "</p></div>";
+  if (d.d) h += '<div class="row"><span class="lab">Description</span><p>' + esc(d.d) + "</p></div>";
+  if (d.e) d.e.forEach(function (e) { h += '<div class="row"><span class="lab">' + esc(e[0]) + "</span><p>" + esc(e[1]) + "</p></div>"; });
+  if (d.o) h += '<div class="row"><span class="lab">Origin</span><p>' + esc(d.o) + "</p></div>";
+  var g = termsFor(d);
+  if (g.length) h += '<div class="row gtk"><span class="lab">Good to know</span>' + g.map(function (t) { return "<div><b>" + esc(t[1]) + ":</b> " + esc(t[2]) + "</div>"; }).join("") + "</div>";
+  if (d.ask) h += '<div class="callout c-ask"><span class="lab">Ask the guest</span>' + esc(d.ask) + "</div>";
+  if (d.x) h += '<div class="callout c-staff"><span class="lab">Staff note</span>' + esc(d.x) + "</div>";
+  if (d.t) h += '<div class="callout c-staff"><span class="lab">May contain traces</span>The Scúp gelato and sorbet may contain traces of gluten, soy, nuts and dairy (producer\'s warning).</div>';
+  if (d.k) h += '<div class="callout c-check"><span class="lab">Confirm with kitchen</span>' + esc(d.k) + "</div>";
+  return h + "</div></details>";
+}
+function renderMenu() {
+  var q = mstate.q.trim().toLowerCase(), html = "";
+  SECTIONS.forEach(function (s) {
+    if (mstate.c !== "all" && mstate.c !== s[0]) return;
+    var ds = DISHES.filter(function (d) { return d.s === s[0] && (!q || (d.n + " " + (d.m || "") + " " + (d.i || "") + " " + (d.d || "") + " " + (d.o || "")).toLowerCase().indexOf(q) !== -1); });
+    if (!ds.length) return;
+    html += '<h2 class="sec">' + s[1] + "<span>" + ds.length + '</span></h2><div class="list">' + ds.map(dishCard).join("") + "</div>";
+  });
+  if (mstate.c === "all" || mstate.c === "glossary") {
+    var gl = GLOSSARY.filter(function (t) { return !q || (t[1] + " " + t[2]).toLowerCase().indexOf(q) !== -1; });
+    if (gl.length) {
+      html += '<h2 class="sec">Glossary<span>' + gl.length + '</span></h2><div class="list">' + gl.map(function (t) {
+        return '<details class="dish"><summary><div class="trow"><span class="dname">' + esc(t[1]) + '</span><span class="caret" aria-hidden="true"></span></div><div class="allg"><span>' + esc(t[0]) + '</span></div></summary><div class="dbody"><div class="row"><p>' + esc(t[2]) + "</p></div></div></details>";
+      }).join("") + "</div>";
+    }
+  }
+  document.getElementById("menu-out").innerHTML = html || '<p class="muted" style="text-align:center;padding:40px 0">Nothing matches. Try another word.</p>';
+}
+document.getElementById("q").addEventListener("input", function (e) { mstate.q = e.target.value; renderMenu(); });
+
+/* ---------- allergy desk ---------- */
+var dsel = {};
+(function () {
+  var box = document.getElementById("desk-chips");
+  ALLERGENS.forEach(function (al) {
+    var b = document.createElement("button");
+    b.className = "chip"; b.id = "dc-" + al[0]; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = "<b>" + al[0] + "</b>" + al[1];
+    b.addEventListener("click", function () { dsel[al[0]] = !dsel[al[0]]; b.setAttribute("aria-pressed", dsel[al[0]] ? "true" : "false"); renderDesk(); });
+    box.appendChild(b);
+  });
+  ["desk-hide", "desk-v", "desk-ve"].forEach(function (id) { document.getElementById(id).addEventListener("change", renderDesk); });
+})();
+function classify(d, sel) {
+  var wantVE = document.getElementById("desk-ve").checked, wantV = document.getElementById("desk-v").checked;
+  if (wantVE && !(d.v && d.v.indexOf("VE") !== -1)) return ["no", "Not vegan"];
+  if (wantV && !wantVE && !d.v) return ["no", "Not vegetarian"];
+  var hits = d.a.filter(function (n) { return sel.indexOf(n) !== -1; });
+  if (hits.length) return ["no", "Contains " + hits.map(function (n) { return alLab(d, n); }).join(", ").toLowerCase()];
+  var vegAlt = (wantVE && d.v === "V/VE") ? "Ask for the vegan version" : "";
+  var tr = traces(d).filter(function (n) { return sel.indexOf(n) !== -1; });
+  if (tr.length) return ["ck", "May contain traces of " + tr.map(aName).join(", ").toLowerCase()];
+  if (d.k) return ["ck", "Ask the kitchen: " + d.k.split(".")[0].toLowerCase()];
+  if (vegAlt) return ["ck", vegAlt];
+  return ["ok", ""];
+}
+function renderDesk() {
+  var sel = Object.keys(dsel).filter(function (k) { return dsel[k]; }).map(Number);
+  var hide = document.getElementById("desk-hide").checked;
+  var counts = { ok: 0, ck: 0, no: 0 }, html = "";
+  if (!sel.length && !document.getElementById("desk-v").checked && !document.getElementById("desk-ve").checked) {
+    document.getElementById("desk-tiles").innerHTML = "";
+    document.getElementById("desk-out").innerHTML = '<p class="muted" style="margin-top:18px">Pick at least one allergen or a diet to start. Example: a coeliac guest is gluten (1).</p>';
+    return;
+  }
+  SECTIONS.forEach(function (s) {
+    var rows = DISHES.filter(function (d) { return d.s === s[0]; }).map(function (d) { var c = classify(d, sel); counts[c[0]]++; return [d, c]; });
+    rows.sort(function (a, b) { return "ok ck no".indexOf(a[1][0]) - "ok ck no".indexOf(b[1][0]); });
+    var shown = rows.filter(function (r) { return !(hide && r[1][0] === "no"); });
+    if (!shown.length) return;
+    html += '<h2 class="sec">' + s[1] + '</h2><div class="desk-list">' + shown.map(function (r) {
+      var lab = { ok: "Safe", ck: "Check", no: "Avoid" }[r[1][0]];
+      return '<div class="desk-row ' + r[1][0] + '"><span class="n">' + esc(r[0].n) + '</span><span style="display:grid;justify-items:end;gap:3px"><span class="tag ' + r[1][0] + '">' + lab + "</span>" + (r[1][1] ? '<span class="why">' + esc(r[1][1]) + "</span>" : "") + "</span></div>";
+    }).join("") + "</div>";
+  });
+  document.getElementById("desk-tiles").innerHTML =
+    '<div class="tile ok"><strong>' + counts.ok + '</strong><span>Safe</span></div><div class="tile ck"><strong>' + counts.ck + '</strong><span>Check</span></div><div class="tile no"><strong>' + counts.no + "</strong><span>Avoid</span></div>";
+  document.getElementById("desk-out").innerHTML = html;
+}
+
+/* ---------- training ---------- */
+var QDISH = DISHES.filter(function (d) { return !SKIP_QUIZ[d.n]; });
+var MODES = [
+  ["mix", "Mixed service round", "A bit of everything, the way questions come on the floor.", 10],
+  ["exam", "Full exam", "25 questions across every topic. Good for new starters.", 25],
+  ["flash", "Flashcards", "Flip through every dish: name on the front, allergens and story on the back.", 0],
+  ["allergens", "Spot the allergens", "See a dish, tap every allergen it contains.", 10],
+  ["canthey", "Can they have it?", "A guest's allergy and a dish: yes or no, fast.", 10],
+  ["gluten", "Which gluten?", "Wheat, barley or oats: know where the gluten comes from.", 10],
+  ["diet", "Vegan or vegetarian?", "Vegan, vegan option, vegetarian, or neither.", 10],
+  ["menuline", "Read the menu", "Read the guest's menu wording, name the dish.", 10],
+  ["whichdish", "Name the dish", "Read what is on the plate, pick the dish.", 10],
+  ["origin", "Where is it from?", "Match each dish to its producer and place.", 10],
+  ["terms", "Speak the menu", "Match the glossary term to its meaning.", 10],
+  ["price", "Price check", "Know the price before the guest asks.", 10]
+];
+var MIX_TYPES = ["allergens", "canthey", "canthey", "gluten", "diet", "menuline", "whichdish", "origin", "terms", "price", "cut"];
+var quiz = null;
+function modeOf(m) { return MODES.filter(function (x) { return x[0] === m; })[0]; }
+function homeTrain() {
+  var h = '<div class="modes">' + MODES.map(function (m) {
+    var b = store("wilde-best-" + m[0]);
+    return '<button class="mode" data-m="' + m[0] + '"><span class="t">' + m[1] + '</span><span class="d">' + m[2] + "</span>" + (b ? '<span class="best">Best ' + b + "</span>" : "") + "</button>";
+  }).join("") + "</div>";
+  var out = document.getElementById("train-out");
+  out.innerHTML = h;
+  Array.prototype.forEach.call(out.querySelectorAll(".mode"), function (b) {
+    b.addEventListener("click", function () { var m = b.getAttribute("data-m"); if (m === "flash") startFlash(); else startQuiz(m); window.scrollTo(0, 0); });
+  });
+}
+function firstSentence(t) { var u = t.replace(/Co\. /g, "Co~ "); var i = u.indexOf(". "); return (i === -1 ? u : u.slice(0, i + 1)).replace(/Co~ /g, "Co. "); }
+var PLACE = {
+  "Carlingford Lough Rock Oysters": "Carlingford Lough, Co. Louth", "Beluga Caviar": "The Caspian Sea, Iran", "Dill Cured Salmon": "Howth, Co. Dublin",
+  "Kilkeel Scallops": "Kilkeel, Co. Down", "Buffalo Burrata": "Macroom, Co. Cork", "Beef Carpaccio": "Ballymahon, Co. Longford",
+  "Heritage Beets": "Ennistymon, Co. Clare (St Tola goat's curd)", "Wilde Dublin Bay Prawn Cocktail": "Dublin Bay", "Market Catch": "Kilmore Quay, Co. Wexford (cod)",
+  "Miso Glazed Organic Salmon": "Clare Island, Co. Mayo", "Chateaubriand for Two": "Ballymahon, Co. Longford", "Dry-aged Beef Burger": "Ballymahon, Co. Longford",
+  "Skeaghanore Duck Breast": "West Cork"
+};
+function hideName(text, name) {
+  var words = name.toLowerCase().split(/[^a-zà-ÿ]+/).filter(function (w) { return w.length > 3 && ["with", "and", "salad", "wilde"].indexOf(w) === -1; });
+  var out = text;
+  words.forEach(function (w) { out = out.replace(new RegExp(w, "ig"), "•••"); });
+  return out.replace(/\s*\([\d, ]+[^)]*\)/g, "");
+}
+function four(right, pool) {
+  var others = shuffle(pool.filter(function (x) { return x !== right; }).filter(function (x, i, a) { return a.indexOf(x) === i; })).slice(0, 3);
+  return shuffle(others.concat([right]));
+}
+function dietOf(d) { return d.v === "VE" ? "Vegan" : d.v === "V/VE" ? "Vegan option available" : d.v === "V" ? "Vegetarian" : "Neither"; }
+
+function makeQ(type) {
+  var d, pool;
+  if (type === "allergens") { d = pick(QDISH.filter(function (x) { return x.a.length && !x.e; })); return { type: type, key: d.n, d: d }; }
+  if (type === "canthey") {
+    d = pick(QDISH); pool = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 14];
+    var al = Math.random() < 0.55 && d.a.length ? pick(d.a) : pick(pool);
+    var ans = d.a.indexOf(al) === -1 && traces(d).indexOf(al) === -1;
+    var tr = traces(d).indexOf(al) !== -1;
+    return { type: type, key: d.n + al, d: d, al: al, ans: ans,
+      expl: ans ? "Yes. " + aName(al) + " is not listed for the " + d.n + "." + (d.k ? " The menu and MEP differ here, so still confirm with the kitchen." : "")
+                : tr ? "No. The Scúp sorbet or gelato may contain traces of " + aName(al).toLowerCase() + "." : "No. The " + d.n + " contains " + alLab(d, al).toLowerCase() + "." };
+  }
+  if (type === "gluten") {
+    d = pick(QDISH.filter(function (x) { return x.src && x.src[1]; }));
+    var g = d.src[1];
+    return { type: type, key: d.n, p: "The gluten in this dish comes from", big: d.n, opts: four(g, ["wheat", "barley", "oats", "barley, wheat", "oats, wheat", "barley, oats, wheat"]), right: g,
+      expl: "The " + d.n + " has gluten from " + g + "." };
+  }
+  if (type === "diet") {
+    d = pick(QDISH);
+    return { type: type, key: d.n, p: "Is this dish vegan or vegetarian?", big: d.n, opts: ["Vegan", "Vegan option available", "Vegetarian", "Neither"], right: dietOf(d), fixed: true,
+      expl: "The " + d.n + " is " + (d.v ? "marked " + d.v + " on the menu" : "not marked V or VE on the menu") + ": " + dietOf(d).toLowerCase() + "." };
+  }
+  if (type === "menuline" || type === "whichdish") {
+    pool = QDISH.filter(function (x) { return (type === "menuline" ? x.m : x.i) && x.s !== "steaks" && x.s !== "sides"; });
+    d = pick(pool);
+    return { type: type, key: d.n, p: type === "menuline" ? "The guest reads this on the menu. Which dish?" : "This is on the plate. Which dish?",
+      txt: hideName(type === "menuline" ? d.m : d.i, d.n), opts: four(d.n, shuffle(pool.filter(function (x) { return x.s === d.s; }).concat(pool)).map(function (x) { return x.n; })), right: d.n,
+      expl: "It is the " + d.n + "." };
+  }
+  if (type === "origin") {
+    pool = QDISH.filter(function (x) { return PLACE[x.n]; });
+    d = pick(pool);
+    var o = PLACE[d.n];
+    return { type: type, key: d.n, p: "Where does it come from?", big: d.n, opts: four(o, pool.map(function (x) { return PLACE[x.n]; }).concat(["Kinsale, Co. Cork", "Achill Island, Co. Mayo"])), right: o,
+      expl: d.n + ": " + d.o };
+  }
+  if (type === "price") {
+    pool = QDISH.filter(function (x) { return x.pr && x.pr !== "POA"; });
+    d = pick(pool);
+    return { type: type, key: d.n, p: "What does it cost?", big: d.n, opts: four(d.pr, pool.map(function (x) { return x.pr; })), right: d.pr,
+      expl: "The " + d.n + " is " + d.pr + "." };
+  }
+  if (type === "cut") {
+    pool = DISHES.filter(function (x) { return x.s === "steaks" && /^(Sirloin|Rib Eye|Fillet)/.test(x.n); });
+    d = pick(pool);
+    return { type: type, key: d.n, p: "A guest asks for this. Which steak?", txt: d.d.replace(/^From the [^.]+\.\s*/, ""), opts: pool.map(function (x) { return x.n; }), right: d.n, fixed: true,
+      expl: "The " + d.n + ": " + d.d };
+  }
+  var t = pick(GLOSSARY);
+  return { type: "terms", key: t[1], p: "Which term means", txt: hideName(t[2], t[1]), opts: four(t[1], GLOSSARY.map(function (x) { return x[1]; })), right: t[1],
+    expl: t[1] + ": " + t[2] };
+}
+function startQuiz(m) {
+  var n = modeOf(m)[3], qs = [], used = {};
+  for (var i = 0; qs.length < n && i < 400; i++) {
+    var type = (m === "mix" || m === "exam") ? pick(MIX_TYPES) : m;
+    var q = makeQ(type), key = type + q.key;
+    if (used[key]) continue; used[key] = 1; qs.push(q);
+  }
+  quiz = { m: m, qs: qs, i: 0, score: 0, wrong: [] };
+  showQ();
+}
+function showQ() {
+  var q = quiz.qs[quiz.i], out = document.getElementById("train-out");
+  var h = '<div class="qhead"><span>' + modeOf(quiz.m)[1] + "</span><span>" + (quiz.i + 1) + " / " + quiz.qs.length + '</span></div><div class="bar"><div style="width:' + (quiz.i / quiz.qs.length * 100) + '%"></div></div><div class="qcard">';
+  if (q.type === "allergens") {
+    h += '<p class="qprompt">Tap every allergen in</p><p class="qbig">' + esc(q.d.n) + '</p><div class="qchips">' + ALLERGENS.map(function (a) { return '<button class="qchip" data-n="' + a[0] + '" aria-pressed="false"><b>' + a[0] + "</b>" + a[1] + "</button>"; }).join("") + '</div><button class="primary" id="qsubmit">Check</button>';
+  } else if (q.type === "canthey") {
+    h += '<p class="qprompt">Guest cannot have ' + esc(aName(q.al).toLowerCase()) + '</p><p class="qbig">Can they order the ' + esc(q.d.n) + '?</p><div class="yn"><button class="opt" data-v="1">Yes</button><button class="opt" data-v="0">No</button></div>';
+  } else {
+    h += '<p class="qprompt">' + esc(q.p) + "</p>" + (q.big ? '<p class="qbig">' + esc(q.big) + "</p>" : '<p class="qtext">' + esc(q.txt) + "</p>");
+    h += '<div class="opts">' + q.opts.map(function (o, i) { return '<button class="opt" data-i="' + i + '">' + esc(o) + "</button>"; }).join("") + "</div>";
+  }
+  h += '</div><div id="qfb"></div><button class="ghost" id="qquit">Stop and go back</button>';
+  out.innerHTML = h;
+  document.getElementById("qquit").addEventListener("click", homeTrain);
+  if (q.type === "allergens") {
+    Array.prototype.forEach.call(out.querySelectorAll(".qchip"), function (b) { b.addEventListener("click", function () { if (q.done) return; b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); }); });
+    document.getElementById("qsubmit").addEventListener("click", function () {
+      if (q.done) return; q.done = true;
+      var picked = Array.prototype.filter.call(out.querySelectorAll(".qchip"), function (b) { return b.getAttribute("aria-pressed") === "true"; }).map(function (b) { return +b.getAttribute("data-n"); });
+      Array.prototype.forEach.call(out.querySelectorAll(".qchip"), function (b) {
+        var n = +b.getAttribute("data-n"), inD = q.d.a.indexOf(n) !== -1, p = picked.indexOf(n) !== -1;
+        if (inD && p) b.className = "qchip hit"; else if (inD) b.className = "qchip miss"; else if (p) b.className = "qchip extra";
+      });
+      var ok = picked.length === q.d.a.length && picked.every(function (n) { return q.d.a.indexOf(n) !== -1; });
+      answer(ok, "The " + q.d.n + " contains " + q.d.a.map(function (n) { return alLab(q.d, n); }).join(", ").toLowerCase() + ".");
+    });
+  } else if (q.type === "canthey") {
+    Array.prototype.forEach.call(out.querySelectorAll(".opt"), function (b) {
+      b.addEventListener("click", function () {
+        if (q.done) return; q.done = true;
+        var right = q.ans ? "1" : "0", ok = b.getAttribute("data-v") === right;
+        Array.prototype.forEach.call(out.querySelectorAll(".opt"), function (x) { if (x.getAttribute("data-v") === right) x.className = "opt right"; else if (x === b) x.className = "opt wrong"; });
+        answer(ok, q.expl);
+      });
+    });
+  } else {
+    Array.prototype.forEach.call(out.querySelectorAll(".opt"), function (b) {
+      b.addEventListener("click", function () {
+        if (q.done) return; q.done = true;
+        var ok = q.opts[+b.getAttribute("data-i")] === q.right;
+        Array.prototype.forEach.call(out.querySelectorAll(".opt"), function (x) { if (q.opts[+x.getAttribute("data-i")] === q.right) x.className = "opt right"; else if (x === b) x.className = "opt wrong"; });
+        answer(ok, q.expl);
+      });
+    });
+  }
+}
+function answer(ok, expl) {
+  if (ok) quiz.score++; else quiz.wrong.push(expl);
+  var last = quiz.i === quiz.qs.length - 1;
+  document.getElementById("qfb").innerHTML = '<div class="feedback ' + (ok ? "good" : "bad") + '"><strong>' + (ok ? "Correct. " : "Not quite. ") + "</strong>" + esc(expl) + '</div><button class="primary" id="qnext">' + (last ? "See score" : "Next question") + "</button>";
+  document.getElementById("qnext").addEventListener("click", function () { if (last) endQuiz(); else { quiz.i++; showQ(); } });
+  document.getElementById("qnext").focus();
+}
+function endQuiz() {
+  var n = quiz.qs.length, k = "wilde-best-" + quiz.m, prev = store(k), best = prev ? +prev.split("/")[0] : 0;
+  var pct = quiz.score / n;
+  if (quiz.score > best) store(k, quiz.score + "/" + n);
+  var msg = pct === 1 ? "Perfect round. Ready for any table." : pct >= 0.8 ? "Strong. A couple to brush up on." : pct >= 0.5 ? "Good start. Review the ones below." : "Keep going. Read the menu tab, then try again.";
+  var h = '<div class="qcard score"><span class="lab">Your score</span><strong>' + quiz.score + '<span style="font-size:36px;color:var(--muted)">/' + n + "</span></strong><p>" + msg + "</p>" + (quiz.score > best ? '<p class="best">New personal best</p>' : "") + "</div>";
+  if (quiz.wrong.length) h += '<div class="review"><span class="lab" style="margin-top:14px">To review</span>' + quiz.wrong.map(function (w) { return "<div>" + esc(w) + "</div>"; }).join("") + "</div>";
+  h += '<button class="primary" id="again">Play again</button><button class="ghost" id="back">All training modes</button>';
+  document.getElementById("train-out").innerHTML = h;
+  var m = quiz.m;
+  document.getElementById("again").addEventListener("click", function () { startQuiz(m); });
+  document.getElementById("back").addEventListener("click", homeTrain);
+}
+
+/* flashcards */
+var flash = null;
+function startFlash(course) {
+  var list = DISHES.filter(function (d) { return !course || course === "all" || d.s === course; });
+  flash = { list: shuffle(list), i: 0, flipped: false, course: course || "all" };
+  showFlash();
+}
+function showFlash() {
+  var d = flash.list[flash.i], out = document.getElementById("train-out");
+  var opts = [["all", "All"]].concat(SECTIONS).map(function (s) { return '<option value="' + s[0] + '"' + (s[0] === flash.course ? " selected" : "") + ">" + s[1] + "</option>"; }).join("");
+  var h = '<div class="qhead"><span>Flashcards</span><span>' + (flash.i + 1) + " / " + flash.list.length + '</span></div><div class="bar"><div style="width:' + ((flash.i + 1) / flash.list.length * 100) + '%"></div></div>';
+  h += '<label class="toggle"><span class="lab" style="margin:0">Course</span><select id="fcourse" class="fsel">' + opts + "</select></label>";
+  h += '<button class="qcard flash" id="fcard" aria-label="Flip card">';
+  if (!flash.flipped) {
+    h += '<span class="qprompt">' + esc((SECTIONS.filter(function (s) { return s[0] === d.s; })[0] || ["", ""])[1]) + '</span><span class="qbig" style="display:block">' + esc(d.n) + head(d) + "</span>" + (d.m ? '<span class="menuline" style="display:block;margin-top:10px">' + esc(d.m) + "</span>" : "") + '<span class="fhint">Tap to flip</span>';
+  } else {
+    h += '<span class="qprompt">' + esc(d.n) + '</span><span class="lab">Allergens</span><span class="fback">' + (d.a.length ? d.a.map(function (n) { return n + " " + alLab(d, n); }).join(" · ") : "None listed") + (traces(d).length ? " · traces: " + traces(d).map(aName).join(", ") : "") + "</span>";
+    if (d.d) h += '<span class="lab" style="margin-top:12px">Description</span><span class="fback">' + esc(d.d) + "</span>";
+    if (d.o) h += '<span class="lab" style="margin-top:12px">Origin</span><span class="fback">' + esc(firstSentence(d.o)) + "</span>";
+    if (d.k) h += '<span class="lab" style="margin-top:12px">Confirm with kitchen</span><span class="fback">' + esc(d.k) + "</span>";
+  }
+  h += '</button><div class="yn"><button class="opt" id="fprev">Previous</button><button class="opt" id="fnext">Next</button></div><button class="ghost" id="fback">All training modes</button>';
+  out.innerHTML = h;
+  document.getElementById("fcard").addEventListener("click", function () { flash.flipped = !flash.flipped; showFlash(); });
+  document.getElementById("fnext").addEventListener("click", function () { flash.i = (flash.i + 1) % flash.list.length; flash.flipped = false; showFlash(); });
+  document.getElementById("fprev").addEventListener("click", function () { flash.i = (flash.i - 1 + flash.list.length) % flash.list.length; flash.flipped = false; showFlash(); });
+  document.getElementById("fcourse").addEventListener("change", function (e) { startFlash(e.target.value); });
+  document.getElementById("fback").addEventListener("click", homeTrain);
+}
+
+renderMenu(); renderDesk(); homeTrain();
+var h0 = ""; try { h0 = location.hash.replace("#", ""); } catch (e) {}
+go(views.indexOf(h0) !== -1 ? h0 : "menu");
+window.addEventListener("hashchange", function () { var h = location.hash.replace("#", ""); if (views.indexOf(h) !== -1) go(h); });
+</script>
+</body>
+</html>
