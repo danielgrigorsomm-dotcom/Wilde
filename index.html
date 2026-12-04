@@ -163,6 +163,17 @@ footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--line);
 .bmeta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin-top: 14px; }
 .bmeta .wide { grid-column: 1 / -1; }
 .bmeta p { margin: 0; }
+.dsum { grid-template-columns: 40px minmax(0,1fr); column-gap: 12px; }
+.dsum .gico { grid-row: 1 / 3; align-self: center; }
+.gl { display: block; color: var(--ink); overflow: visible; }
+.gl .gs { fill: color-mix(in srgb, var(--ink) 4%, transparent); stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.gl .ln { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.gl .lq { fill: var(--accent); opacity: .35; }
+.gl .ic { fill: #fff; opacity: .55; stroke: currentColor; stroke-width: 1; }
+.gl .fm { fill: #fff; stroke: currentColor; stroke-width: 1; opacity: .9; }
+.gl .sh { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; opacity: .7; }
+.gbox { display: flex; align-items: center; gap: 12px; }
+.gbox .gl { flex: none; }
 .preps { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
 .preps > div { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .preps b { font-weight: 700; color: var(--accent); }
@@ -705,15 +716,35 @@ var BTABS = [["all", "All"], ["c", "Cocktails"], ["m", "Mocktails"], ["f", "Favo
     box.appendChild(b);
   });
 })();
+var STEM = '<path class="ln" d="M30 STEMTOP V90"/><ellipse class="gs" cx="30" cy="92" rx="14" ry="3.2"/>';
+function stem(t) { return STEM.replace("STEMTOP", t); }
+var GLASSES = {
+  "coupe": '<path class="lq" d="M11 33 Q30 50 49 33 Z"/><path class="gs" d="M7 29 H53 Q47 46 30 47 Q13 46 7 29 Z"/>' + stem(47),
+  "small coupe": '<path class="lq" d="M16 47 Q30 59 44 47 Z"/><path class="gs" d="M13 44 H47 Q43 57 30 58 Q17 57 13 44 Z"/>' + stem(58),
+  "martini": '<path class="lq" d="M11 26 H49 L30 47 Z"/><path class="gs" d="M5 21 H55 L30 50 Z"/>' + stem(50),
+  "nick & nora": '<path class="lq" d="M16 32 H44 C44 46 38 52 30 52 C22 52 16 46 16 32 Z"/><path class="gs" d="M14 22 H46 C46 44 40 55 30 55 C20 55 14 44 14 22 Z"/>' + stem(55),
+  "sau-blanc": '<path class="lq" d="M13 36 H47 C46 50 40 56 30 56 C20 56 14 50 13 36 Z"/><path class="gs" d="M17 10 H43 C49 26 50 50 30 59 C10 50 11 26 17 10 Z"/><path class="sh" d="M19 16 C16 26 16 34 17 40"/>' + stem(59),
+  "spritz": '<path class="lq" d="M8 34 H52 C52 52 44 61 30 61 C16 61 8 52 8 34 Z"/><circle class="ic" cx="22" cy="46" r="2"/><circle class="ic" cx="34" cy="40" r="1.6"/><circle class="ic" cx="38" cy="52" r="2.2"/><path class="gs" d="M13 8 H47 C58 24 60 56 30 64 C0 56 2 24 13 8 Z"/><path class="sh" d="M13 16 C9 26 8 34 9 42"/>' + stem(64),
+  "cognac": '<path class="lq" d="M9 58 H51 C50 70 42 77 30 77 C18 77 10 70 9 58 Z"/><path class="gs" d="M20 30 H40 C58 42 58 74 30 80 C2 74 2 42 20 30 Z"/><path class="sh" d="M12 50 C10 56 10 62 12 66"/><path class="ln" d="M30 80 V90"/><ellipse class="gs" cx="30" cy="92" rx="13" ry="3"/>',
+  "pilsner": '<path class="lq" d="M15.2 18 H44.8 L38.5 82 H21.5 Z"/><path class="fm" d="M15 18 C17 11 24 13 26 11 C30 8 36 13 39 11 C43 10 45 14 45 18 Z"/><path class="gs" d="M14 6 H46 L38 84 H22 Z"/><path class="gs" d="M21 84 H39 L40 94 H20 Z"/><path class="sh" d="M19 22 L23 70"/>',
+  "highball": '<path class="lq" d="M16 30 H44 V90 H16 Z"/><rect class="ic" x="19" y="36" width="12" height="11" rx="2"/><rect class="ic" x="28" y="52" width="12" height="11" rx="2"/><rect class="ic" x="18" y="66" width="12" height="11" rx="2"/><path class="gs" d="M14 14 H46 V90 Q46 94 42 94 H18 Q14 94 14 90 Z"/><path class="sh" d="M18 20 V82"/>',
+  "rock": '<path class="lq" d="M11 62 H49 V86 H11 Z"/><rect class="ic" x="17" y="56" width="20" height="18" rx="3"/><path class="gs" d="M8 48 H52 V90 Q52 94 48 94 H12 Q8 94 8 90 Z"/><path class="ln" d="M9 86 H51"/><path class="sh" d="M12 54 V80"/>'
+};
+function glassSvg(g, h) {
+  var k = (g || "").toLowerCase().trim();
+  var inner = GLASSES[k];
+  if (!inner) return '<svg class="gl" viewBox="0 0 60 100" width="' + Math.round(h * .6) + '" height="' + h + '" aria-hidden="true"><path class="ln" d="M14 30 H46 M14 30 V90 H46 V30" stroke-dasharray="3 4"/></svg>';
+  return '<svg class="gl" viewBox="0 0 60 100" width="' + Math.round(h * .6) + '" height="' + h + '" role="img" aria-label="' + esc(g) + ' glass">' + inner + "</svg>";
+}
 function drinkCard(d) {
   var spec = '<div class="spec">' + d.s.map(function (r) { return "<div><span>" + esc(r[0]) + '</span><span class="q">' + esc(r[1]) + "</span></div>"; }).join("") + "</div>";
   var desc = d.d ? '<p class="pitch" style="font-size:17px;margin:12px 0 0">' + esc(d.d) + '</p>' : '';
-  var meta = '<div class="bmeta"><p><span class="lab">Method</span>' + esc(d.m || "—") + '</p><p><span class="lab">Glass</span>' + esc(d.g || "—") + '</p><p class="wide"><span class="lab">Garnish</span>' + esc(d.ga || "—") + "</p></div>" + (d.p ? '<div class="preps"><span class="lab">Preps</span>' + d.p.map(function (r) { return "<div><b>" + esc(r[0]) + "</b><p>" + esc(r[1]) + "</p></div>"; }).join("") + "</div>" : "") + (d.note ? '<div class="callout c-check"><span class="lab">Note</span>' + esc(d.note) + "</div>" : "");
+  var meta = '<div class="bmeta"><p><span class="lab">Method</span>' + esc(d.m || "—") + '</p><p class="gbox">' + glassSvg(d.g, 72) + '<span><span class="lab">Glass</span>' + esc(d.g || "—") + '</span></p><p class="wide"><span class="lab">Garnish</span>' + esc(d.ga || "—") + "</p></div>" + (d.p ? '<div class="preps"><span class="lab">Preps</span>' + d.p.map(function (r) { return "<div><b>" + esc(r[0]) + "</b><p>" + esc(r[1]) + "</p></div>"; }).join("") + "</div>" : "") + (d.note ? '<div class="callout c-check"><span class="lab">Note</span>' + esc(d.note) + "</div>" : "");
   var body = bstate.study
     ? '<details class="reveal"><summary>Tap to reveal the spec</summary><div class="in">' + spec + meta + "</div></details>"
     : '<div class="row">' + spec + "</div>" + meta;
  
-  return '<details class="dish"><summary><div class="trow"><span class="dname">' + esc(d.n) + (d.k === "m" ? '<span class="mtag">0.0</span>' : "") + '</span><span class="caret" aria-hidden="true"></span></div><div class="allg"><span>' + (d.m ? esc(d.m) + " · " + esc(d.g) : "Spec incomplete") + "</span></div></summary><div class=\"dbody\">" + desc + body + "</div></details>";
+  return '<details class="dish"><summary class="dsum"><span class="gico">' + glassSvg(d.g, 50) + '</span><div class="trow"><span class="dname">' + esc(d.n) + (d.k === "m" ? '<span class="mtag">0.0</span>' : "") + '</span><span class="caret" aria-hidden="true"></span></div><div class="allg"><span>' + (d.m ? esc(d.m) + " · " + esc(d.g) : "Spec incomplete") + "</span></div></summary><div class=\"dbody\">" + desc + body + "</div></details>";
 }
 function renderBar() {
   var q = bstate.q.trim().toLowerCase(), html = "";
