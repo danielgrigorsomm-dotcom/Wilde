@@ -45,8 +45,8 @@ h2.sec::after { content: ""; flex: 1; height: 1px; background: var(--line); tran
 
 /* bottom nav */
 nav.bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--mast); border-top: 1px solid var(--accent); padding-bottom: env(safe-area-inset-bottom); }
-nav.bottom .in { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); }
-nav.bottom button { background: none; border: 0; color: color-mix(in srgb, var(--mast-ink) 65%, transparent); padding: 12px 4px 13px; font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; display: grid; justify-items: center; gap: 4px; }
+nav.bottom .in { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+nav.bottom button { background: none; border: 0; color: color-mix(in srgb, var(--mast-ink) 65%, transparent); padding: 12px 2px 13px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; display: grid; justify-items: center; gap: 4px; }
 nav.bottom button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.5; }
 nav.bottom button[aria-current="page"] { color: var(--accent); }
 
@@ -155,6 +155,21 @@ footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--line);
 .fhint { display: block; margin-top: 22px; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .fback { display: block; font-size: 15.5px; }
 .fsel { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); padding: 6px 8px; }
+
+/* bar */
+.spec { margin-top: 12px; border-top: 1px solid var(--line); }
+.spec div { display: flex; justify-content: space-between; gap: 14px; padding: 8px 2px; border-bottom: 1px solid var(--line); }
+.spec .q { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+.bmeta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin-top: 14px; }
+.bmeta .wide { grid-column: 1 / -1; }
+.bmeta p { margin: 0; }
+.bar-note { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+details.reveal { margin-top: 12px; border: 1px dashed var(--accent); }
+details.reveal > summary { cursor: pointer; padding: 11px 12px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); list-style: none; }
+details.reveal > summary::-webkit-details-marker { display: none; }
+details.reveal > .in { padding: 0 12px 12px; }
+details.reveal .spec { margin-top: 0; }
+.mtag { font-family: var(--font-body); font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border: 1px solid currentColor; padding: 0 5px; vertical-align: 3px; margin-left: 4px; }
 .qcard .head-fix { }
 @media (prefers-reduced-motion: reduce) { .caret, .bar div { transition: none; } }
 </style>
@@ -197,12 +212,27 @@ footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--line);
     <div id="train-out"></div>
   </section>
 
+  <!-- BAR -->
+  <section class="view" id="v-bar" hidden>
+    <div class="mast">
+      <p class="eyebrow">The Westbury · Bar</p>
+      <h1>Bar specs</h1>
+      <p class="sub">Cocktails, mocktails, bartender's favourites and after-dinner drinks: spec, method, glass and garnish.</p>
+      <div class="search"><input id="bq" type="search" placeholder="Search a drink or ingredient" aria-label="Search drinks" autocomplete="off"></div>
+    </div>
+    <div class="course-tabs" id="btabs" role="tablist" aria-label="Drink type"></div>
+    <div class="toggle"><label><input type="checkbox" id="bstudy"> Cover the specs (test yourself)</label></div>
+    <p class="bar-note">Cocktail measures are as written on the spec sheet (oz, or ml where marked). Mocktail measures are in ml. Percentages are clarified milk or juice added by volume.</p>
+    <div id="bar-out"></div>
+  </section>
+
   <footer>Menu wording, prices and allergens follow the current Wilde menu; plate details follow the MEPs. Allergen 1 is gluten, with its source in brackets. “Check” means a gap between menu and MEP, a producer’s trace warning, or a vegan version to request. Always confirm with the kitchen for any allergic guest.</footer>
 </div>
 
 <nav class="bottom" aria-label="Sections"><div class="in">
   <button id="n-menu" aria-current="page"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Menu</button>
   <button id="n-desk"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Allergies</button>
+  <button id="n-bar"><svg viewBox="0 0 24 24"><path d="M4 4h16l-8 9z"/><path d="M12 13v7M8 20h8"/></svg>Bar</button>
   <button id="n-train"><svg viewBox="0 0 24 24"><path d="M12 4l9 4-9 4-9-4z"/><path d="M7 10v5c2.5 2 7.5 2 10 0v-5"/></svg>Training</button>
 </div></nav>
 
@@ -557,7 +587,7 @@ function termsFor(d) {
 function traces(d) { return d.t ? d.t.filter(function (n) { return d.a.indexOf(n) === -1; }) : []; }
 
 /* ---------- nav ---------- */
-var views = ["menu", "desk", "train"];
+var views = ["menu", "desk", "bar", "train"];
 function go(v) {
   views.forEach(function (x) {
     document.getElementById("v-" + x).hidden = x !== v;
@@ -626,6 +656,75 @@ function renderMenu() {
   document.getElementById("menu-out").innerHTML = html || '<p class="muted" style="text-align:center;padding:40px 0">Nothing matches. Try another word.</p>';
 }
 document.getElementById("q").addEventListener("input", function (e) { mstate.q = e.target.value; renderMenu(); });
+
+/* ---------- bar ---------- */
+var COCKTAILS = [
+  {n:"Bramble in Paris",k:"c",s:[["Grey Goose Vodka","1½"],["Crème de Mûre","¼"],["White chocolate infused Cocchi Rosso","¼"],["Blueberry & mint syrup","¾"],["Lime & lemon juice","1"],["Champagne","2"]],m:"Shake",g:"Sau-Blanc",ga:"Ice nuggets, white chocolate, blueberry, micro herbs"},
+  {n:"Anonymous",k:"c",d:"Citrus and herbal bitterness from Aperol, rounded by Galliano (an Italian liqueur with pronounced vanilla and anise notes) and our Crémant syrup, cooked slowly so all the ethanol evaporates, then finished with sugar and a drop of vanilla. A sour-style aperitif.",note:"The description says the garnish is an edible paper disc printed with the Wilde logo; the spec sheet lists lemon oil and raspberry dust. Confirm with the bar.",s:[["Hendrick's Gin","1½"],["Galliano","10 ml"],["Aperol","½"],["Crémant rosé syrup","¾"],["Lime juice","1"],["Grapefruit juice","½"],["Vegg white","½"]],m:"Shake",g:"Coupe",ga:"Lemon oil, raspberry dust"},
+  {n:"Ull Dubh",k:"c",d:"Gaelic for “black apple”. A fizzy drink in a pilsner glass with spice, a little smoke and baked-apple notes. Poitín (an unaged Irish grain spirit) gives a pinch of smoke and cereal, Amaro Lucano adds spice, herbs, caramel and liquorice, and nutmeg syrup adds warmth. The main ingredient is the black apple cordial. Real black apple takes about 2 months of slow cooking and fermenting, so we sous vide the apples with black cardamom and balsamic vinegar for 48 hours at 70°C, for tangy, tart notes.",note:"The description says the mini apple garnish is half dipped in chocolate.",s:[["Micil Poitín","1"],["Amaro Lucano","½"],["Black apple cordial","1"],["Nutmeg syrup","10 ml"],["Soda","70 ml"]],m:"Build",g:"Pilsner",ga:"Lemon oil, mini apple"},
+  {n:"Strawberry Puck Fair",k:"c",d:"Named after Puck Fair in County Kerry, one of the oldest festivals in Ireland, the Fair of the King of the Goats. The drink is batched, poured into strawberry kefir to clarify, and strained after 2 hours. The shrub is fresh strawberry, sugar and balsamic vinegar. The goat cheese foam is creamy goat cheese, fresh cream, vanilla syrup and a pinch of salt, gassed with N2O in a siphon. Like drinking a strawberry cheesecake.",note:"The spec sheet reads “strawberry kaffir”, the description says strawberry kefir. Kefir looks right; confirm with the bar.",s:[["Vanilla Absolut Vodka","1½"],["Crème de fraise","½"],["Lemon juice","½"],["Strawberry & balsamic shrub","¾"],["Clarified strawberry kaffir","30%"]],m:"Build",g:"Pilsner",ga:"Lemon oil, goat cheese foam"},
+  {n:"Curada",k:"c",d:"For a guest who likes a spicy margarita. Tequila infused with tamarind (a tropical bean, sweet, sour and earthy), Grand Marnier, lime, and a homemade agave syrup with thyme and Thai bird chilli for spicy, peppery complexity.",s:[["Tamarind infused tequila","1½"],["Grand Marnier","½"],["Lime juice","¾"],["Thyme & chilli agave syrup","20 ml"]],m:"Shake",g:"Rock",ga:"Tajín salt"},
+  {n:"The Ballad of Barberry Frost",k:"c",d:"A wintery spritz-style aperitif. Pisco infused with barberries gives the tangy, bitter spritz note with an exotic twist. Cocchi Bianco and Italicus (bergamot liqueur) bring freshness and floral notes, and the pomegranate syrup is cooked slowly with star anise, cinnamon and rosemary. Topped with Crémant rosé.",s:[["Barberry infused pisco","1¼"],["Italicus","½"],["Cocchi Bianco","¼"],["Lemon juice","½"],["Spiced pomegranate syrup","½"],["Soda","1"],["Crémant rosé","2"]],m:"Shake",g:"Spritz",ga:"Lemon oil"},
+  {n:"Nahuatl Vic",k:"c",d:"Named after the Nahuas, the Aztec-descended people who created tepache (fermented pineapple skin), after Trader Vic, a contested creator of tiki and the Mai Tai, and after our head bartender, Vik Naiko. A different style of tiki with a decadent, wintery side: coffee from Black Tears rum, spice from Bacardi Caribbean, homemade tepache, maple and bitters. A complex long drink that everyone will like.",s:[["Black Tears Rum","1"],["Bacardi Caribbean Rum","1"],["Banana liqueur","¾"],["Tepache","½"],["Orgeat","½"],["Maple","¼"],["Lemon juice","¾"],["Chocolate bitters","2"],["Angostura bitters","1"],["Saline solution","4 drops"]],m:"Shake",g:"Highball",ga:"Dehydrated pineapple, nutmeg dust"},
+  {n:"Le Petit Déjeuner",k:"c",d:"Rich, nutty and oily on the palate, but smooth. The caramel comes from Jameson Black Barrel, infused and fat-washed with freshly baked croissant. Batched with Frangelico, lemon, vanilla and caramel syrup, then clarified with milk blended with a croissant. The result is a clear golden cocktail.",note:"The description says it is topped with a meringue with lemon gel; the spec sheet lists lemon oil.",s:[["Croissant infused Jameson Black Barrel","60"],["Amaretto","¼"],["Frangelico","¼"],["Lemon juice","1"],["Vanilla syrup","20 ml"],["Caramel syrup","10 ml"],["Clarified croissant milk","30%"]],m:"Stir",g:"Rock",ga:"Lemon oil"},
+  {n:"Nypon Sun",k:"c",s:[["Rose hips infused Woodford Rye","2"],["Honey & Hennessy VS syrup","½"],["Rose hips cordial","½"],["Clarified lemon","½"]],m:"Stir",g:"Coupe",ga:"Lemon oil"},
+  {n:"Crimson Solstice",k:"m",s:[["Tanqueray Gin 0.0","60 ml"],["Spiced pomegranate syrup","22.5 ml"],["Lime juice","15 ml"],["Leitz sparkling rosé","60 ml"],["Soda","30 ml"]],m:"Shake",g:"Spritz",ga:"Lemon oil, flowers"},
+  {n:"Will of the Wisp",k:"m",s:[["Tanqueray Gin 0.0","45 ml"],["Roasted marshmallow & orange syrup","15 ml"],["Lemon juice","22.5 ml"],["Vegan foam","15 ml"]],m:"Shake",g:"Coupe",ga:"Lemon oil, roast marshmallow"},
+  {n:"Teetotal Draoithe",k:"m",s:[["Spiced liqueur 0.0","37.5 ml"],["Black apple syrup","22.5 ml"],["Nutmeg syrup","7.5 ml"],["Lemon juice","22.5 ml"],["Soda water","60 ml"]],m:"Shake",g:"Highball",ga:"Baby apple, lemon oil"},
+  {n:"Give It a Try",k:"m",s:[["Apple juice","90 ml"],["Lemon juice","22.5 ml"],["Vanilla syrup","22.5 ml"],["Coffee","30 ml"],["Clarified milk","30%"]],m:"Stir",g:"Nick & Nora",ga:"Lemon oil, cinnamon, apple foam, cinnamon dust"},
+  {n:"The Alchemist",k:"f",note:"The spec sheet reads “(3) each cocktail”, so these quantities look like a batch for 3 drinks.",s:[["Butter","50 g"],["Cacao nibs","10 g"],["Nutmeg","1.25 g"],["Homemade corn liqueur","187 ml"],["Buffalo Trace Bourbon","150 ml"],["Lost Explorer 8 yrs","37.5 ml"],["Orange bitters","8 dashes"],["Angostura bitters","4 dashes"],["Chocolate bitters","4 dashes"]],m:"Stir",g:"Rock",ga:"Orange oil, half grilled baby corn"},
+  {n:"Dublin After Dark",k:"f",s:[["Ciroc Vodka","1½"],["White chocolate liqueur","¼"],["Ice wine","¼"],["Rapeseed & heather mead cordial","20 ml"],["Clarified lemon","½"],["Frankincense tincture","3 drops"]],m:"Stir",g:"Coupe",ga:"Black tincture gel, lemon oil"},
+  {n:"The Craic Is Black",k:"f",s:[["Ketel One Vodka or Beefeater 24","2"],["Guinness","¼"],["Guinness sherbet","¾"],["Lime juice","½"]],m:"Shake",g:"Coupe",ga:"Guinness bread"},
+  {n:"Tribute to Sidecar",k:"f",note:"The spec sheet lists the ingredients only: no quantities, method, glass or garnish yet.",s:[["Hennessy VSOP","—"],["Ketel One Fig Vodka","—"],["Grapefruit liqueur","—"],["Roast grapes","—"],["Burnt orange & honey syrup","—"],["Lemon","—"]],m:"",g:"",ga:""},
+  {n:"Ginatino",k:"t",s:[["Olive oil Tanqueray No. Ten","1¾"],["Basil & black pepper infused Noilly Prat Extra Dry","½"],["Clarified tomato cordial","¾"]],m:"Stir",g:"Martini",ga:"Lemon oil, 3 drops olive oil and balsamic vinegar, bruschetta"},
+  {n:"Cheese Please",k:"t",s:[["Blue cheese infused Ketel One Vodka","2"],["Noilly Prat Extra Dry","½"],["Olive","½"]],m:"Stir",g:"Martini",ga:"Lemon oil, olive"},
+  {n:"Syphomny 36",k:"a",s:[["Rémy Martin VSOP","1¼"],["Bacardi 8 yrs","¾"],["Cocchi Storico","½"],["Guinness & coconut palm syrup","¼"],["Angostura bitters","2 dashes"],["Chocolate bitters","2 dashes"],["Absinthe (rinse the glass)","5 ml"]],m:"Stir",g:"Cognac",ga:"Orange oil, almond, orange dark chocolate"},
+  {n:"Biscoff",k:"a",s:[["Butterscotch infused Absolut Vodka","1½"],["Apricot liqueur","½"],["Pineapple & Moscato syrup","½"],["Lemon juice","¾"],["Walnut bitters","2 dashes"],["Clarified half & half","30%"]],m:"Stir",g:"Rock",ga:"Lemon oil"},
+  {n:"Roll the Dice",k:"a",s:[["Redbreast 12 yrs","1½"],["Madeira Malvasia 10 yrs","½"],["Umeshu liqueur","½"],["Mancino Ambrato","½"],["Honey & cardamom syrup","¼"],["Orange bitters","1 dash"]],m:"Stir",g:"Rock",ga:"White chocolate, orange oil"},
+  {n:"Espresso Martini: Vodka & Oreo",k:"e",note:"The three flight drinks have no names on the spec sheet; these labels are mine.",s:[["Absolut Vodka","¾"],["Borghetti coffee liqueur","¼"],["Oreo syrup","¼"],["Coffee","½"]],m:"Shake",g:"Small coupe",ga:"Oreo dust"},
+  {n:"Espresso Martini: Tequila & Raspberry",k:"e",s:[["Reposado tequila","¾"],["Kahlúa","¼"],["Raspberry & white chocolate syrup","¼"],["Coffee","½"]],m:"Shake",g:"Small coupe",ga:"Raspberry dust"},
+  {n:"Espresso Martini: Guinness & Jameson",k:"e",s:[["Jameson Black Barrel","½"],["Kahlúa","¼"],["Guinness","½"],["Cinnamon syrup","¼"],["Coffee","½"],["Cream","top up"]],m:"Soft shake",g:"Small coupe",ga:"Nutmeg dust"}
+];
+var bstate = { q: "", c: "all", study: false };
+var BTABS = [["all", "All"], ["c", "Cocktails"], ["m", "Mocktails"], ["f", "Favourites"], ["t", "Martinis"], ["a", "After dinner"], ["e", "Espresso flight"]];
+(function () {
+  var box = document.getElementById("btabs");
+  BTABS.forEach(function (c) {
+    var b = document.createElement("button");
+    b.setAttribute("role", "tab"); b.textContent = c[1];
+    b.setAttribute("aria-selected", c[0] === bstate.c ? "true" : "false");
+    b.addEventListener("click", function () {
+      bstate.c = c[0];
+      Array.prototype.forEach.call(box.children, function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+      renderBar();
+    });
+    box.appendChild(b);
+  });
+})();
+function drinkCard(d) {
+  var spec = '<div class="spec">' + d.s.map(function (r) { return "<div><span>" + esc(r[0]) + '</span><span class="q">' + esc(r[1]) + "</span></div>"; }).join("") + "</div>";
+  var desc = d.d ? '<p class="pitch" style="font-size:17px;margin:12px 0 0">' + esc(d.d) + '</p>' : '';
+  var meta = '<div class="bmeta"><p><span class="lab">Method</span>' + esc(d.m || "—") + '</p><p><span class="lab">Glass</span>' + esc(d.g || "—") + '</p><p class="wide"><span class="lab">Garnish</span>' + esc(d.ga || "—") + "</p></div>" + (d.note ? '<div class="callout c-check"><span class="lab">Note</span>' + esc(d.note) + "</div>" : "");
+  var body = bstate.study
+    ? '<details class="reveal"><summary>Tap to reveal the spec</summary><div class="in">' + spec + meta + "</div></details>"
+    : '<div class="row">' + spec + "</div>" + meta;
+ 
+  return '<details class="dish"><summary><div class="trow"><span class="dname">' + esc(d.n) + (d.k === "m" ? '<span class="mtag">0.0</span>' : "") + '</span><span class="caret" aria-hidden="true"></span></div><div class="allg"><span>' + (d.m ? esc(d.m) + " · " + esc(d.g) : "Spec incomplete") + "</span></div></summary><div class=\"dbody\">" + desc + body + "</div></details>";
+}
+function renderBar() {
+  var q = bstate.q.trim().toLowerCase(), html = "";
+  [["c", "Signature cocktails"], ["m", "Mocktails"], ["f", "Bartender's favourites"], ["t", "Wilde martinis"], ["a", "After dinner drinks"], ["e", "Espresso martini flight"]].forEach(function (g) {
+    if (bstate.c !== "all" && bstate.c !== g[0]) return;
+    var ds = COCKTAILS.filter(function (d) {
+      return d.k === g[0] && (!q || (d.n + " " + d.s.map(function (r) { return r[0]; }).join(" ") + " " + d.ga + " " + d.g + " " + (d.d || "")).toLowerCase().indexOf(q) !== -1);
+    });
+    if (!ds.length) return;
+    html += '<h2 class="sec">' + g[1] + "<span>" + ds.length + '</span></h2><div class="list">' + ds.map(drinkCard).join("") + "</div>";
+  });
+  document.getElementById("bar-out").innerHTML = html || '<p class="muted" style="text-align:center;padding:40px 0">Nothing matches. Try another word.</p>';
+}
+document.getElementById("bq").addEventListener("input", function (e) { bstate.q = e.target.value; renderBar(); });
+document.getElementById("bstudy").addEventListener("change", function (e) { bstate.study = e.target.checked; renderBar(); });
 
 /* ---------- allergy desk ---------- */
 var dsel = {};
@@ -887,7 +986,7 @@ function showFlash() {
   document.getElementById("fback").addEventListener("click", homeTrain);
 }
 
-renderMenu(); renderDesk(); homeTrain();
+renderMenu(); renderDesk(); renderBar(); homeTrain();
 var h0 = ""; try { h0 = location.hash.replace("#", ""); } catch (e) {}
 go(views.indexOf(h0) !== -1 ? h0 : "menu");
 window.addEventListener("hashchange", function () { var h = location.hash.replace("#", ""); if (views.indexOf(h) !== -1) go(h); });
