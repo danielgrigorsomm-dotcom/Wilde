@@ -257,7 +257,7 @@ var ALLERGENS = [
   [8,"Nuts"],[9,"Celery"],[10,"Mustard"],[11,"Sesame"],[12,"Sulphites"],[13,"Lupin"],[14,"Molluscs"]
 ];
 var SECTIONS = [
-  ["starters","Oysters & Starters"],["salads","Salads & Greens"],["seafood","Seafood"],["steaks","Steaks"],["classics","Wilde Classics"],["sides","Sides"],["desserts","Desserts"]
+  ["starters","Oysters & Starters"],["salads","Salads & Greens"],["seafood","Seafood"],["steaks","Steaks"],["classics","Wilde Classics"],["sides","Sides"],["desserts","Desserts"],["allday","All Day"],["parties","Large Parties"]
 ];
 var NOTES = {
   starters: "",
@@ -266,7 +266,9 @@ var NOTES = {
   steaks: "Dry-aged, grass-fed Irish beef.",
   classics: "",
   sides: "",
-  desserts: ""
+  desserts: "",
+  allday: "From the kitchen MEP (4 Dec 2026). Sandwiches come with fries or salad: fries add egg, celery, mustard (3, 9, 10), salad adds sulphites (12).",
+  parties: "Kitchen builds for large group set menus, from the MEP (4 Dec 2026)."
 };
 /* n name · pr price · v V/VE · m menu wording · a allergens · src gluten/nut sources · i plate components (MEP) · d description · e extra rows · o origin · ask · x staff note · k confirm with kitchen · t traces */
 var DISHES = [
@@ -400,7 +402,7 @@ var DISHES = [
  x:"If the guest chooses Wilde smoked sauce, it contains barley (gluten)."},
 
 /* WILDE CLASSICS */
-{s:"classics",n:"Herb Marinated Half Chicken",pr:"€34",a:[3,7,9,10,12],
+{s:"classics",n:"Herb Marinated Half Chicken",pr:"€34",a:[3,7,9,10,12],k:"Not in the kitchen MEP of 4 Dec 2026. Check whether it is still on.",
  m:"Herb marinated chargrilled half chicken, crisp parmesan polenta, beluga lentils and vegetable caponata, garlic aioli and balsamic jus.",
  i:"Grilled spatchcock chicken, garlic aioli, polenta, lentils, ratatouille, pearl peppers, salsa verde, jus, balsamic glaze, pea shoots.",
  d:"Half a chargrilled, herb-marinated chicken with crisp parmesan polenta, beluga lentils and a sweet-sour vegetable caponata, finished with garlic aioli and balsamic jus."},
@@ -415,10 +417,42 @@ var DISHES = [
  i:"Duck breast (sous vide from chilled at 62°C for 50 min), onion squash, squash purée, braised cabbage, cherries, jus, crispy kale, nut crumb.",
  d:"Tender duck breast with a delicate pink centre, on onion squash and braised cabbage, with a sweet-sharp Amarena cherry gastrique and a crunchy toasted nut crumb.",
  o:"Skeaghanore Duck, West Cork, about 3 hours from Dublin. Producing premium duck since 1996, with free-roaming ducks that graze in the fields."},
-{s:"classics",n:"Wicklow Lamb Rack",pr:"€56",a:[1,7,9,10,12],src:{1:"wheat"},
+{s:"classics",n:"Wicklow Lamb Rack",pr:"€56",a:[1,7,9,10,12],src:{1:"wheat"},k:"Not in the kitchen MEP of 4 Dec 2026, which has Venison with the same garnish. Check whether the lamb is still on.",
  m:"Wicklow lamb rack, herb crust, fondant potato, cream of root vegetables, fine beans and blackberry jus.",
  i:"Lamb rack, American mustard, herb crust, fondant potatoes, vegetable purée, 3D carrots, 3D celeriac, green beans, butter, blackberry, sour cream, jus, pea shoots.",
  d:"A lamb rack with a herb crust and a hint of mustard, with a buttery fondant potato, a cream of root vegetables and fine beans, finished with a blackberry jus."},
+{s:"classics",n:"Venison",a:[1,7,9,10,12],
+ i:"180g venison, gun powder, herb crust (1), fondant potatoes (7), veg purée (7, 10), 3D carrots, 3D celeriac (9), green beans, butter (7), blackberry, sour cream (7), jus (9, 12), pea shoots.",
+ k:"New in the kitchen MEP (4 Dec 2026). Price and menu wording not on the sheet yet. Ask the kitchen what the 'gun powder' spice mix contains."},
+{s:"classics",n:"Roast Turkey",a:[1,6,7,8,9,10,12],
+ i:"Roast turkey. Sides: ham (10), stuffing (1, 6), roast potato (10), sprouts with béchamel and toasted pine nuts (1, 7, 8), gravy (1, 7, 9, 12) and cranberry, redcurrant bunch.",
+ k:"New in the kitchen MEP (4 Dec 2026). Price and menu wording not on the sheet yet."},
+/* ALL DAY */
+{s:"allday",n:"Seafood Chowder",a:[2,4,9,14],
+ i:"Chowder base with prawns (2) x 3, salmon (4), mussels (14), smoked haddock (4), diced potato, carrot and celery (9), coarsely chopped dill.",
+ k:"The MEP gives no allergens for the chowder base. Chowder is usually made with cream, butter and flour, so check dairy (7) and gluten (1) with the kitchen."},
+{s:"allday",n:"Ham & Cheese",a:[1,7,10,12],
+ i:"Sourdough (1), 60g brie (7), 90g ham, tomato relish (10, 12), pea shoots, Westbury paper. Fries (3, 9, 10) or salad (12)."},
+{s:"allday",n:"Veg Sandwich",v:"V",a:[1,7,8],
+ i:"Focaccia (1), hummus, grilled veg (red onion, courgette, aubergine, peppers), sun-blushed tomatoes, 40g goat's cheese (7), pesto, pine nuts (8), basil cress, Westbury paper. Fries (3, 9, 10) or salad (12).",
+ k:"Hummus is usually made with tahini (sesame, 11), but the MEP lists no allergen for it. Check with the kitchen."},
+{s:"allday",n:"Steak Sandwich",a:[1,3,4,7,10],
+ i:"180g chargrilled sirloin (10), Café de Paris butter (4, 7, 10), ciabatta (1), wholegrain mustard mayonnaise (3, 10), melted onions, sliced cheddar (7), Westbury paper. Fries (3, 9, 10) or salad (12)."},
+{s:"allday",n:"Turkey Sandwich",a:[1,6,7],
+ i:"Sourdough, 90g sliced turkey, 3 slices Emmental, stuffing, cranberry sauce, pea shoots.",
+ k:"The MEP lists no allergens for this sandwich. These are taken from the same items elsewhere (sourdough 1, cheese 7, stuffing 1, 6). Confirm with the kitchen, and ask which side it comes with."},
+{s:"allday",n:"Club Sandwich",a:[1,3,6,10],
+ i:"3 slices of bread (1, 6), 2 bacon, split chicken breast (10), lettuce, tomato, fried egg (3), mayo (3, 10), Westbury paper. Fries (3, 9, 10) or salad (12)."},
+{s:"allday",n:"Chicken Milanese",a:[1,3,7,10,12],
+ i:"Breaded split chicken fillet (7, 10), garlic aioli (3, 10), rocket, heirloom cherry tomatoes, mimosa (12), micro parmesan (7), balsamic reduction (12), extra virgin olive oil. Large 2 pieces, small 1 piece.",
+ k:"The MEP does not number gluten for the breaded chicken. Breadcrumbs normally contain gluten (1), so it is listed here. Confirm with the kitchen."},
+{s:"allday",n:"Teriyaki Beef",a:[1,6,11],
+ i:"Salt and pepper beef, soy and ginger glaze (1, 6), tenderstem broccoli, chilli rings, scallions, toasted sesame seeds (11), steamed rice. Large with rice, small without."},
+/* LARGE PARTIES */
+{s:"parties",n:"Large Party Sirloin / Fillet",a:[7,9,10,12],
+ i:"Melted onions, cherry tomato (10), fondant potatoes (7), green beans (7), confit shallots, bacon lardons, pepper sauce (7, 9, 12)."},
+{s:"parties",n:"Large Party Cod",a:[1,4,6,9,11],
+ i:"Cod (4), sweet potato x 1, ½ pak choi, teriyaki sauce (1, 6), shimeji mushrooms, sesame seed (11), scallions and chilli rings, dashi (1, 4, 6, 9)."},
 {s:"classics",n:"Masala",pr:"€33",v:"VE",a:[8,10],src:{8:"almond"},
  m:"Butter chicken masala or spinach, chickpeas and squash masala (vegan). Basmati rice and poppadom.",
  i:"Curry sauce, almond flakes, rose petals, coriander cress, poppadom, basmati rice, mango pickle. Chicken: 5 pieces chicken breast tikka. Vegan: spinach, chickpeas, squash.",
@@ -585,7 +619,7 @@ var PITCH = {
   "Guinness & Dark Chocolate Cake": "Ireland on a plate: Guinness sponge with chocolate and raspberry.",
   "Golden Pineapple": "The light finish: tropical fruit and lime sorbet."
 };
-var SKIP_QUIZ = { "Salad add-ons": 1, "Surf & Turf": 1, "Steak sauces and chips": 1, "Potatoes": 1 };
+var SKIP_QUIZ = { "Large Party Sirloin / Fillet": 1, "Large Party Cod": 1, "Salad add-ons": 1, "Surf & Turf": 1, "Steak sauces and chips": 1, "Potatoes": 1 };
 
 function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 function alLab(d, n) { var s = d.src && d.src[n]; return aName(n) + (s ? " (" + s + ")" : ""); }
@@ -690,7 +724,7 @@ var COCKTAILS = [
   {n:"The Alchemist",p:[["Homemade corn liqueur", "Bag the corn with vodka and cook sous vide for 10 hours at 70°C. Then add 50% simple syrup."], ["Elote mix", "Blend all the ingredients and mix them in a jug with melted dark chocolate, cooked unsalted butter and nutmeg powder. Let it sit, then freeze for one day."]],k:"f",note:"The spec sheet reads “(3) each cocktail”, so these quantities look like a batch for 3 drinks.",s:[["Butter","50 g"],["Cacao nibs","10 g"],["Nutmeg","1.25 g"],["Homemade corn liqueur","187 ml"],["Buffalo Trace Bourbon","150 ml"],["Lost Explorer 8 yrs","37.5 ml"],["Orange bitters","8 dashes"],["Angostura bitters","4 dashes"],["Chocolate bitters","4 dashes"]],m:"Stir",g:"Rock",ga:"Orange oil, half grilled baby corn"},
   {n:"Dublin After Dark",p:[["Reduced mead cordial", "Reduce a mead made with a blend of rapeseed and heather honey, infused with honeysuckle. Add sugar and water; once cooler, add the acids."], ["Clarified lemon", "Same process as for Nypon Sun: cook part of the juice briefly with agar agar, then mix with the rest."], ["Frankincense tincture", "Infuse cracked edible frankincense in a neutral spirit for a few days, then strain."]],k:"f",s:[["Ciroc Vodka","1½"],["White chocolate liqueur","¼"],["Ice wine","¼"],["Rapeseed & heather mead cordial","20 ml"],["Clarified lemon","½"],["Frankincense tincture","3 drops"]],m:"Stir",g:"Coupe",ga:"Black tincture gel, lemon oil"},
   {n:"The Craic Is Black",p:[["Guinness sherbet", "First make a lime peel and pineapple oleo saccharum by vacuum sealing them with sugar. Mix with Guinness and lime juice, leave to macerate for 3 hours, then strain."], ["Garnish", "Cut very thin slices of Guinness bread and dehydrate them."]],k:"f",s:[["Ketel One Vodka or Beefeater 24","2"],["Guinness","¼"],["Guinness sherbet","¾"],["Lime juice","½"]],m:"Shake",g:"Coupe",ga:"Guinness bread"},
-  {n:"Tribute to Sidecar",p:[["Ketel One fig vodka", "Infuse the vodka with fresh figs, sous vide for 10 hours at 60°C."], ["Roast grapes", "Roast the grapes with salt and some rosemary at 135°C for at least 45 minutes."], ["Burnt orange & honey syrup", "No method on the prep sheet yet."]],k:"f",note:"The spec sheet lists the ingredients only: no quantities, method, glass or garnish yet.",s:[["Hennessy VSOP","—"],["Ketel One Fig Vodka","—"],["Grapefruit liqueur","—"],["Roast grapes","—"],["Burnt orange & honey syrup","—"],["Lemon","—"]],m:"",g:"",ga:""},
+  {n:"Tribute to Sidecar",p:[["Ketel One fig vodka", "Infuse the vodka with fresh figs, sous vide for 10 hours at 60°C."], ["Roast grapes", "Roast the grapes with salt and some rosemary at 135°C for at least 45 minutes."], ["Burnt orange & honey syrup", "No method on the prep sheet yet."]],k:"f",note:"The spec sheet lists the ingredients only: no quantities, method or garnish yet.",s:[["Hennessy VSOP","—"],["Ketel One Fig Vodka","—"],["Grapefruit liqueur","—"],["Roast grapes","—"],["Burnt orange & honey syrup","—"],["Lemon","—"]],m:"",g:"Nick & Nora",ga:""},
   {n:"Ginatino",p:[["Olive oil Tanqueray No. Ten", "Infuse the gin with olive oil: shake, freeze for one day, then strain."], ["Basil & black pepper Noilly Prat Extra Dry", "Infuse the vermouth with black pepper and basil, sealed in a bag, ideally as a cold infusion for one day."], ["Tomato cordial", "Blend fresh tomatoes with citric and malic acid, salt and MSG. After one hour, strain off only the tomato water and mix it with sugar."]],k:"t",s:[["Olive oil Tanqueray No. Ten","1¾"],["Basil & black pepper infused Noilly Prat Extra Dry","½"],["Clarified tomato cordial","¾"]],m:"Stir",g:"Martini",ga:"Lemon oil, 3 drops olive oil and balsamic vinegar, bruschetta"},
   {n:"Cheese Please",p:[["Blue cheese infused vodka", "Infuse Cashel Blue cheese in the vodka and rest it in the freezer for at least 2 days before straining."]],k:"t",s:[["Blue cheese infused Ketel One Vodka","2"],["Noilly Prat Extra Dry","½"],["Olive","½"]],m:"Stir",g:"Martini",ga:"Lemon oil, olive"},
   {n:"Syphomny 36",p:[["Guinness & coconut palm syrup", "Cook the Guinness slowly to release the alcohol and reduce it, then add coconut palm sugar to make a syrup."]],k:"a",s:[["Rémy Martin VSOP","1¼"],["Bacardi 8 yrs","¾"],["Cocchi Storico","½"],["Guinness & coconut palm syrup","¼"],["Angostura bitters","2 dashes"],["Chocolate bitters","2 dashes"],["Absinthe (rinse the glass)","5 ml"]],m:"Stir",g:"Cognac",ga:"Orange oil, almond, orange dark chocolate"},
